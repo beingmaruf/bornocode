@@ -1,13 +1,14 @@
+import 'package:bornocode_task/core/sync/sync_engine.dart';
+import 'package:bornocode_task/features/auth/presentation/auth_state.dart';
+import 'package:bornocode_task/features/courses/data/course_repository.dart';
+import 'package:bornocode_task/features/courses/presentation/my_course_tile.dart';
+import 'package:bornocode_task/features/home/presentation/continue_card.dart';
+import 'package:bornocode_task/shared/empty_or_first_sync.dart';
+import 'package:bornocode_task/shared/message_view.dart';
+import 'package:bornocode_task/shared/sync_banner.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-
-import '../../../core/sync/sync_controller.dart';
-import '../../../shared/message_view.dart';
-import '../../../shared/sync_widgets.dart';
-import '../../auth/presentation/auth_state.dart';
-import '../../courses/data/course_repository.dart';
-import '../../courses/presentation/course_widgets.dart';
 
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
@@ -41,7 +42,7 @@ class HomeScreen extends ConsumerWidget {
                   physics: const AlwaysScrollableScrollPhysics(),
                   padding: const EdgeInsets.symmetric(vertical: 16),
                   children: [
-                    if (current != null) _ContinueCard(item: current),
+                    if (current != null) ContinueCard(item: current),
                     if (others.isNotEmpty) ...[
                       Padding(
                         padding: const EdgeInsets.fromLTRB(16, 24, 16, 8),
@@ -64,66 +65,6 @@ class HomeScreen extends ConsumerWidget {
             },
           ),
         ],
-      ),
-    );
-  }
-}
-
-/// One tap back to where the student stopped.
-class _ContinueCard extends ConsumerWidget {
-  const _ContinueCard({required this.item});
-
-  final MyCourse item;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final theme = Theme.of(context);
-    final onCard = theme.colorScheme.onPrimaryContainer;
-    final lessons =
-        ref.watch(courseLessonsProvider(item.course.id)).value ?? const [];
-    final next = nextLesson(lessons);
-    return Card(
-      margin: const EdgeInsets.symmetric(horizontal: 16),
-      color: theme.colorScheme.primaryContainer,
-      child: Padding(
-        padding: const EdgeInsets.all(20),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text(
-              'Continue learning',
-              style: theme.textTheme.labelLarge?.copyWith(color: onCard),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              next?.lesson.title ?? item.course.title,
-              style: theme.textTheme.headlineSmall?.copyWith(color: onCard),
-            ),
-            if (next != null)
-              Text(item.course.title, style: TextStyle(color: onCard)),
-            const SizedBox(height: 16),
-            LinearProgressIndicator(
-              value: item.fraction,
-              borderRadius: BorderRadius.circular(4),
-              backgroundColor: theme.colorScheme.surface,
-            ),
-            const SizedBox(height: 6),
-            Text(
-              '${item.completedLessons} of ${item.totalLessons} lessons done',
-              style: theme.textTheme.bodySmall?.copyWith(color: onCard),
-            ),
-            const SizedBox(height: 16),
-            FilledButton.icon(
-              icon: const Icon(Icons.play_arrow),
-              label: Text(next == null ? 'Open course' : 'Continue'),
-              onPressed: () => context.push(
-                next == null
-                    ? '/course/${item.course.id}'
-                    : '/lesson/${next.lesson.id}',
-              ),
-            ),
-          ],
-        ),
       ),
     );
   }

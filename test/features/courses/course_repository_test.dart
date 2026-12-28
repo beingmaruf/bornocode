@@ -1,6 +1,7 @@
 import 'package:bornocode_task/core/database/app_database.dart';
 import 'package:bornocode_task/core/sync/sync_store.dart';
 import 'package:bornocode_task/features/courses/data/course_repository.dart';
+import 'package:bornocode_task/features/courses/domain/catalog_filter.dart';
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -92,9 +93,11 @@ void main() {
     }) async =>
         (await courses
                 .watchCatalog(
-                  search: search,
-                  category: category,
-                  savedOnly: saved,
+                  CatalogFilter(
+                    search: search,
+                    category: category,
+                    savedOnly: saved,
+                  ),
                 )
                 .first)
             .map((c) => c.id)

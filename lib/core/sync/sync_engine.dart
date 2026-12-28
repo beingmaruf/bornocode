@@ -2,22 +2,13 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:math';
 
+import 'package:bornocode_task/core/network/api_client.dart';
+import 'package:bornocode_task/core/network/api_exception.dart';
+import 'package:bornocode_task/core/sync/sync_phase.dart';
+import 'package:bornocode_task/core/sync/sync_status.dart';
+import 'package:bornocode_task/core/sync/sync_store.dart';
 import 'package:flutter/foundation.dart';
-
-import '../network/api_client.dart';
-import '../network/api_exception.dart';
-import 'sync_store.dart';
-
-enum SyncPhase { idle, syncing, offline, failed }
-
-class SyncStatus {
-  const SyncStatus(this.phase, {this.message});
-
-  final SyncPhase phase;
-
-  /// Why the last run failed, in words for the student.
-  final String? message;
-}
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// Uploads local changes, then downloads server changes. One run at a time;
 /// a request during a run causes exactly one more.
@@ -192,3 +183,12 @@ class SyncEngine {
     status.dispose();
   }
 }
+
+final syncEngineProvider = Provider<SyncEngine>((ref) {
+  final engine = SyncEngine(
+    api: ref.watch(apiClientProvider),
+    store: ref.watch(syncStoreProvider),
+  );
+  ref.onDispose(engine.dispose);
+  return engine;
+});

@@ -1,17 +1,16 @@
+import 'package:bornocode_task/app/bottom_nav_screen.dart';
+import 'package:bornocode_task/features/auth/domain/app_user.dart';
+import 'package:bornocode_task/features/auth/presentation/auth_screen.dart';
+import 'package:bornocode_task/features/auth/presentation/auth_state.dart';
+import 'package:bornocode_task/features/courses/presentation/course_screen.dart';
+import 'package:bornocode_task/features/courses/presentation/explore_screen.dart';
+import 'package:bornocode_task/features/courses/presentation/my_learning_screen.dart';
+import 'package:bornocode_task/features/home/presentation/home_screen.dart';
+import 'package:bornocode_task/features/lesson/presentation/lesson_screen.dart';
+import 'package:bornocode_task/features/profile/presentation/profile_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-
-import '../features/auth/domain/app_user.dart';
-import '../features/auth/presentation/auth_screen.dart';
-import '../features/auth/presentation/auth_state.dart';
-import '../features/courses/presentation/course_screen.dart';
-import '../features/courses/presentation/explore_screen.dart';
-import '../features/courses/presentation/my_learning_screen.dart';
-import '../features/home/presentation/home_screen.dart';
-import '../features/lesson/presentation/lesson_screen.dart';
-import '../features/profile/presentation/profile_screen.dart';
-import 'bottom_nav_screen.dart';
 
 final routerProvider = Provider<GoRouter>((ref) {
   // The router is created once; this tells it to re-check who is logged in.

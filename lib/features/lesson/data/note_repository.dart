@@ -1,7 +1,6 @@
+import 'package:bornocode_task/core/database/app_database.dart';
 import 'package:drift/drift.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-
-import '../../../core/database/app_database.dart';
 
 final lessonNotesProvider = StreamProvider.autoDispose
     .family<List<Note>, String>((ref, lessonId) {

@@ -1,23 +1,12 @@
 import 'dart:async';
 
+import 'package:bornocode_task/core/sync/sync_engine.dart';
+import 'package:bornocode_task/core/sync/sync_store.dart';
+import 'package:bornocode_task/features/auth/domain/app_user.dart';
+import 'package:bornocode_task/features/auth/presentation/auth_state.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-
-import '../../features/auth/domain/app_user.dart';
-import '../../features/auth/presentation/auth_state.dart';
-import '../network/api_client.dart';
-import 'sync_engine.dart';
-import 'sync_store.dart';
-
-final syncEngineProvider = Provider<SyncEngine>((ref) {
-  final engine = SyncEngine(
-    api: ref.watch(apiClientProvider),
-    store: ref.watch(syncStoreProvider),
-  );
-  ref.onDispose(engine.dispose);
-  return engine;
-});
 
 final pendingChangesProvider = StreamProvider<int>(
   (ref) => ref.watch(syncStoreProvider).watchPendingCount(),
@@ -26,21 +15,6 @@ final pendingChangesProvider = StreamProvider<int>(
 final lastSyncedProvider = StreamProvider<DateTime?>(
   (ref) => ref.watch(syncStoreProvider).watchLastSyncedAt(),
 );
-
-final syncStatusProvider = NotifierProvider<SyncStatusNotifier, SyncStatus>(
-  SyncStatusNotifier.new,
-);
-
-class SyncStatusNotifier extends Notifier<SyncStatus> {
-  @override
-  SyncStatus build() {
-    final status = ref.watch(syncEngineProvider).status;
-    void update() => state = status.value;
-    status.addListener(update);
-    ref.onDispose(() => status.removeListener(update));
-    return status.value;
-  }
-}
 
 /// Runs sync while a student is logged in: at start, when the connection
 /// returns and when the app is opened again. The app watches it for its

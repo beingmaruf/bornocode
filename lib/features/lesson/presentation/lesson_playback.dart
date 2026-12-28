@@ -1,11 +1,10 @@
 import 'dart:async';
 
+import 'package:bornocode_task/core/network/api_exception.dart';
+import 'package:bornocode_task/features/lesson/domain/playback_source.dart';
 import 'package:flutter/foundation.dart';
 import 'package:video_player/video_player.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
-
-import '../../../core/network/api_exception.dart';
-import '../data/playback_repository.dart';
 
 typedef SaveProgress = Future<void> Function(
   int positionSeconds, {

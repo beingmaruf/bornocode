@@ -1,7 +1,7 @@
+import 'package:bornocode_task/core/network/api_exception.dart';
+import 'package:bornocode_task/core/session/session.dart';
+import 'package:bornocode_task/core/session/session_store.dart';
 import 'package:dio/dio.dart';
-
-import '../session/session_store.dart';
-import 'api_exception.dart';
 
 /// Adds the access token, and renews it once when the server says it expired.
 ///

@@ -1,48 +1,19 @@
-import 'dart:async';
-
+import 'package:bornocode_task/app/app_messages.dart';
+import 'package:bornocode_task/app/router.dart';
+import 'package:bornocode_task/app/theme.dart';
+import 'package:bornocode_task/core/sync/sync_controller.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../core/sync/sync_controller.dart';
-import 'router.dart';
-import 'theme.dart';
-
-class BornoLearnApp extends ConsumerStatefulWidget {
+class BornoLearnApp extends ConsumerWidget {
   const BornoLearnApp({super.key});
 
   @override
-  ConsumerState<BornoLearnApp> createState() => _BornoLearnAppState();
-}
-
-class _BornoLearnAppState extends ConsumerState<BornoLearnApp> {
-  final _messenger = GlobalKey<ScaffoldMessengerState>();
-  late final StreamSubscription<String> _refusals;
-
-  @override
-  void initState() {
-    super.initState();
-    // Sync runs in the background, so its messages can arrive on any screen.
-    _refusals = ref
-        .read(syncEngineProvider)
-        .refusals
-        .listen(
-          (message) => _messenger.currentState?.showSnackBar(
-            SnackBar(content: Text(message)),
-          ),
-        );
-  }
-
-  @override
-  void dispose() {
-    _refusals.cancel();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     ref.watch(syncLifecycleProvider);
+    ref.watch(appMessagesProvider);
     return MaterialApp.router(
-      scaffoldMessengerKey: _messenger,
+      scaffoldMessengerKey: ref.watch(messengerKeyProvider),
       title: 'Borno Learn',
       debugShowCheckedModeBanner: false,
       theme: buildTheme(Brightness.light),

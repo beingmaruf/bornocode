@@ -1,14 +1,6 @@
+import 'package:bornocode_task/core/network/api_client.dart';
+import 'package:bornocode_task/features/lesson/domain/playback_source.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-
-import '../../../core/network/api_client.dart';
-
-/// Where a lesson's media can be played from right now.
-class PlaybackSource {
-  const PlaybackSource(this.uri, {this.isHls = false});
-
-  final Uri uri;
-  final bool isHls;
-}
 
 class PlaybackRepository {
   PlaybackRepository(this._api);
