@@ -49,6 +49,7 @@ dependencies:
   webview_flutter: ^4.14.1
   cached_network_image: ^4.1.2
   wakelock_plus: ^1.8.2
+  logger: ^2.8.0
 
 dev_dependencies:
   flutter_test:

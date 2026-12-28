@@ -8,6 +8,8 @@ import 'package:bornocode_task/features/courses/presentation/my_learning_screen.
 import 'package:bornocode_task/features/home/presentation/home_screen.dart';
 import 'package:bornocode_task/features/lesson/presentation/lesson_screen.dart';
 import 'package:bornocode_task/features/profile/presentation/profile_screen.dart';
+import 'package:bornocode_task/features/quiz/presentation/quiz_attempt_screen.dart';
+import 'package:bornocode_task/features/quiz/presentation/quiz_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -60,6 +62,17 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/lesson/:id',
         builder: (_, state) => LessonScreen(id: state.pathParameters['id']!),
+      ),
+      GoRoute(
+        path: '/quiz/:id',
+        builder: (_, state) => QuizScreen(id: state.pathParameters['id']!),
+        routes: [
+          GoRoute(
+            path: 'attempt',
+            builder: (_, state) =>
+                QuizAttemptScreen(quizId: state.pathParameters['id']!),
+          ),
+        ],
       ),
       StatefulShellRoute.indexedStack(
         builder: (_, _, shell) => BottomNavScreen(shell: shell),

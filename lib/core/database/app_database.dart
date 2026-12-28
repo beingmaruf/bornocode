@@ -6,6 +6,7 @@ import 'package:bornocode_task/core/database/tables/lessons.dart';
 import 'package:bornocode_task/core/database/tables/notes.dart';
 import 'package:bornocode_task/core/database/tables/pending_mutations.dart';
 import 'package:bornocode_task/core/database/tables/progress_entries.dart';
+import 'package:bornocode_task/core/database/tables/quiz_drafts.dart';
 import 'package:bornocode_task/core/database/tables/sync_meta.dart';
 import 'package:bornocode_task/features/downloads/domain/download_state.dart';
 import 'package:drift/drift.dart';
@@ -25,6 +26,7 @@ part 'app_database.g.dart';
     PendingMutations,
     SyncMeta,
     Downloads,
+    QuizDrafts,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -32,12 +34,13 @@ class AppDatabase extends _$AppDatabase {
     : super(executor ?? driftDatabase(name: 'learning'));
 
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
     onUpgrade: (m, from, to) async {
       if (from < 2) await m.createTable(downloads);
+      if (from < 3) await m.createTable(quizDrafts);
     },
   );
 
