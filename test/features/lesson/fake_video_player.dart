@@ -8,6 +8,9 @@ class FakeVideoPlayer extends VideoPlayerPlatform {
   final calls = <String>[];
   Duration position = Duration.zero;
 
+  /// How long the video needs before it can start.
+  Duration startsAfter = Duration.zero;
+
   void send(VideoEventType type, {bool? isPlaying}) =>
       events.add(VideoEvent(eventType: type, isPlaying: isPlaying));
 
@@ -19,7 +22,8 @@ class FakeVideoPlayer extends VideoPlayerPlatform {
 
   @override
   Stream<VideoEvent> videoEventsFor(int playerId) {
-    scheduleMicrotask(
+    Timer(
+      startsAfter,
       () => events.add(
         VideoEvent(
           eventType: VideoEventType.initialized,

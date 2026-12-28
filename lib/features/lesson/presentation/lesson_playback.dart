@@ -34,6 +34,11 @@ class LessonPlayback extends ChangeNotifier {
 
   static const saveEvery = 10;
 
+  /// A long video starts with an index of about 1 MB, which takes a minute on
+  /// a very slow connection. A lost connection fails earlier by itself.
+  static const _startLimit = Duration(minutes: 2);
+  static const _slowAfter = Duration(seconds: 8);
+
   final Future<List<PlaybackSource>> Function() _loadSources;
   final SaveProgress _save;
 
@@ -45,11 +50,16 @@ class LessonPlayback extends ChangeNotifier {
   bool _wasActive = false;
   bool _wantsToPlay = false;
   bool _disposed = false;
+  bool _isSlowToStart = false;
+  Timer? _slowTimer;
   String? _error;
 
   /// Null until the media is ready.
   VideoPlayerController? get player => _player;
   String? get error => _error;
+
+  /// Still loading, but long enough that the student should be told why.
+  bool get isSlowToStart => _isSlowToStart;
   int get positionSeconds => _position;
 
   /// Stopped only because the next part has not arrived yet.
@@ -71,6 +81,11 @@ class LessonPlayback extends ChangeNotifier {
     _error = null;
     final old = _player;
     _player = null;
+    _stopSlowTimer();
+    _slowTimer = Timer(_slowAfter, () {
+      _isSlowToStart = true;
+      notifyListeners();
+    });
     notifyListeners();
     old?.removeListener(_onTick);
     await old?.dispose();
@@ -86,7 +101,7 @@ class LessonPlayback extends ChangeNotifier {
                 formatHint: source.isHls ? VideoFormat.hls : null,
               );
         try {
-          await player.initialize().timeout(const Duration(seconds: 20));
+          await player.initialize().timeout(_startLimit);
           await player.seekTo(resumePoint(_position, player.value.duration));
         } catch (e) {
           failure = e;
@@ -97,6 +112,7 @@ class LessonPlayback extends ChangeNotifier {
           await player.dispose();
           return;
         }
+        _stopSlowTimer();
         _player = player..addListener(_onTick);
         _wantsToPlay = autoplay;
         if (autoplay) await player.play();
@@ -112,8 +128,14 @@ class LessonPlayback extends ChangeNotifier {
     }
   }
 
+  void _stopSlowTimer() {
+    _slowTimer?.cancel();
+    _isSlowToStart = false;
+  }
+
   void _fail(String message) {
     if (_disposed) return;
+    _stopSlowTimer();
     _error = message;
     notifyListeners();
   }
@@ -183,6 +205,7 @@ class LessonPlayback extends ChangeNotifier {
   @override
   void dispose() {
     _disposed = true;
+    _stopSlowTimer();
     _player?.removeListener(_onTick);
     _saveNow();
     unawaited(WakelockPlus.disable());
