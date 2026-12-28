@@ -22,7 +22,8 @@ class FullscreenNotifier extends Notifier<bool> {
               DeviceOrientation.landscapeLeft,
               DeviceOrientation.landscapeRight,
             ]
-          : const [],
+          // An empty list would allow every direction and leave it sideways.
+          : const [DeviceOrientation.portraitUp],
     );
     SystemChrome.setEnabledSystemUIMode(
       value ? SystemUiMode.immersiveSticky : SystemUiMode.edgeToEdge,

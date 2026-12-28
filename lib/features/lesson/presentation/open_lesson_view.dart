@@ -1,10 +1,12 @@
 import 'package:bornocode_task/features/courses/domain/lesson_item.dart';
+import 'package:bornocode_task/features/lesson/presentation/controls_notifier.dart';
 import 'package:bornocode_task/features/lesson/presentation/fullscreen_notifier.dart';
 import 'package:bornocode_task/features/lesson/presentation/lesson_notes.dart';
 import 'package:bornocode_task/features/lesson/presentation/lesson_playback_provider.dart';
 import 'package:bornocode_task/features/lesson/presentation/next_step_button.dart';
 import 'package:bornocode_task/features/lesson/presentation/player_view.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_markdown_plus/flutter_markdown_plus.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -19,6 +21,7 @@ class OpenLessonView extends ConsumerWidget {
     final lesson = item.lesson;
     final isFullscreen = ref.watch(fullscreenProvider);
     final fullscreen = ref.read(fullscreenProvider.notifier);
+    final controls = ref.read(controlsProvider(lesson.id).notifier);
     final playback = lesson.type == 'article'
         ? null
         : ref.watch(lessonPlaybackProvider(lesson.id));
@@ -28,40 +31,83 @@ class OpenLessonView extends ConsumerWidget {
             playback: playback,
             isAudio: lesson.type == 'audio',
             isFullscreen: isFullscreen,
+            showControls: ref.watch(controlsProvider(lesson.id)),
             onToggleFullscreen: () => fullscreen.set(!isFullscreen),
+            onTap: controls.toggle,
+            onControlTouched: controls.keepOpen,
           );
-    return PopScope(
-      canPop: !isFullscreen,
-      onPopInvokedWithResult: (didPop, _) {
-        if (!didPop) fullscreen.set(false);
-      },
-      child: Scaffold(
-        appBar: isFullscreen ? null : AppBar(title: Text(lesson.title)),
-        body: isFullscreen && player != null
-            ? SafeArea(child: player)
-            : ListView(
-                children: [
-                  ?player,
-                  if (lesson.content?.isNotEmpty ?? false)
-                    Padding(
-                      padding: const EdgeInsets.all(16),
-                      child: MarkdownBody(
-                        data: lesson.content!,
-                        selectable: true,
-                        styleSheet: MarkdownStyleSheet(
-                          p: Theme.of(context).textTheme.bodyLarge,
-                        ),
+    if (isFullscreen && player != null) {
+      return PopScope(
+        canPop: false,
+        onPopInvokedWithResult: (_, _) => fullscreen.set(false),
+        // Black beside the camera cutout too, also in the light theme.
+        child: Scaffold(
+          backgroundColor: Colors.black,
+          body: SafeArea(child: player),
+        ),
+      );
+    }
+    final theme = Theme.of(context);
+    return Scaffold(
+      // A video or audio lesson has its back button on the player.
+      appBar: player == null ? AppBar(title: Text(lesson.title)) : null,
+      body: Column(
+        children: [
+          if (player != null)
+            AnnotatedRegion(
+              value: SystemUiOverlayStyle.light,
+              child: ColoredBox(
+                color: Colors.black,
+                child: SafeArea(
+                  bottom: false,
+                  child: Center(
+                    heightFactor: 1,
+                    // Leaves room for the notes on a wide screen, and while
+                    // the phone is still turning back from full screen.
+                    child: ConstrainedBox(
+                      constraints: BoxConstraints(
+                        maxHeight: MediaQuery.sizeOf(context).height * 0.6,
+                      ),
+                      child: player,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          Expanded(
+            child: ListView(
+              padding: EdgeInsets.zero,
+              children: [
+                if (player != null)
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+                    child: Text(
+                      lesson.title,
+                      style: theme.textTheme.titleLarge,
+                    ),
+                  ),
+                if (lesson.content?.isNotEmpty ?? false)
+                  Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: MarkdownBody(
+                      data: lesson.content!,
+                      selectable: true,
+                      styleSheet: MarkdownStyleSheet(
+                        p: theme.textTheme.bodyLarge,
                       ),
                     ),
-                  LessonNotes(
-                    lessonId: lesson.id,
-                    currentSecond: () => playback?.positionSeconds,
-                    onOpenAt: (seconds) => playback?.seek(seconds),
                   ),
-                ],
-              ),
-        bottomNavigationBar: isFullscreen ? null : NextStepButton(item: item),
+                LessonNotes(
+                  lessonId: lesson.id,
+                  currentSecond: () => playback?.positionSeconds,
+                  onOpenAt: (seconds) => playback?.seek(seconds),
+                ),
+              ],
+            ),
+          ),
+        ],
       ),
+      bottomNavigationBar: NextStepButton(item: item),
     );
   }
 }
