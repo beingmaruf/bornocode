@@ -60,6 +60,12 @@ void main() {
     expect(wakelock.isOn, isFalse);
   });
 
+  test('the seek bar knows how much has arrived', () {
+    expect(playback.loadedSeconds, 0);
+    video.sendLoaded(const Duration(seconds: 12));
+    expect(playback.loadedSeconds, 12);
+  });
+
   test('a pause made by the phone, such as a call, is a pause', () {
     video.send(VideoEventType.isPlayingStateUpdate, isPlaying: false);
     expect(playback.isActive, isFalse);
