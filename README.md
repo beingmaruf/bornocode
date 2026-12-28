@@ -1,17 +1,38 @@
-# bornocode_task
+# Borno Learn
 
-A new Flutter project.
+A Flutter learning app for students on unreliable internet. The goal: learning
+does not stop when the connection does, and progress is never lost.
 
-## Getting Started
+> In development. This README describes what is in the repository today.
 
-This project is a starting point for a Flutter application.
+## Run
 
-A few resources to get you started if this is your first Flutter project:
+Requires Flutter 3.47.7 (stable).
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+```sh
+flutter pub get
+flutter run
+```
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+The app uses the provided API by default. To use another server:
+
+```sh
+flutter run --dart-define=API_BASE_URL=https://host/api/v1 --dart-define=WS_URL=wss://host/ws
+```
+
+## Check
+
+```sh
+dart format --output=none --set-exit-if-changed lib test
+flutter analyze
+flutter test
+```
+
+## Structure
+
+```
+lib/
+  app/        App widget, theme, navigation
+  core/       Shared code: configuration, networking
+  features/   One folder per feature
+```
