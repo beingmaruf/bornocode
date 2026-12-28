@@ -65,6 +65,8 @@ class ApiException implements Exception {
   bool get isRetryable =>
       code == offline ||
       code == timeout ||
+      // Not an answer from our API, for example from a proxy or a Wi-Fi login.
+      code == unknown ||
       statusCode == 429 ||
       statusCode == 500 ||
       statusCode == 502;
