@@ -36,6 +36,12 @@ class PlayerControls extends StatelessWidget {
                 child: Slider(
                   value: position.toDouble(),
                   max: end == 0 ? 1 : end.toDouble(),
+                  // The lighter part has already arrived on the phone.
+                  secondaryTrackValue: playback.loadedSeconds
+                      .clamp(position, end)
+                      .toDouble(),
+                  secondaryActiveColor: Theme.of(context).colorScheme.onSurface
+                      .withValues(alpha: 0.5),
                   semanticFormatterCallback: (v) => formatDuration(v.round()),
                   onChanged: (v) => playback.seek(v.round()),
                 ),

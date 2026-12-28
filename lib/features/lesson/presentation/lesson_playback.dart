@@ -58,6 +58,22 @@ class LessonPlayback extends ChangeNotifier {
   VideoPlayerController? get player => _player;
   String? get error => _error;
 
+  /// How far the lesson can play without the internet. Shown on the seek bar.
+  int get loadedSeconds {
+    final player = _player;
+    if (player == null) return 0;
+    final value = player.value;
+    if (player.dataSourceType == DataSourceType.file) {
+      return value.duration.inSeconds;
+    }
+    for (final range in value.buffered) {
+      if (range.start <= value.position && value.position <= range.end) {
+        return range.end.inSeconds;
+      }
+    }
+    return _position;
+  }
+
   /// Still loading, but long enough that the student should be told why.
   bool get isSlowToStart => _isSlowToStart;
   int get positionSeconds => _position;

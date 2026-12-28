@@ -14,6 +14,13 @@ class FakeVideoPlayer extends VideoPlayerPlatform {
   void send(VideoEventType type, {bool? isPlaying}) =>
       events.add(VideoEvent(eventType: type, isPlaying: isPlaying));
 
+  void sendLoaded(Duration end) => events.add(
+    VideoEvent(
+      eventType: VideoEventType.bufferingUpdate,
+      buffered: [DurationRange(Duration.zero, end)],
+    ),
+  );
+
   @override
   Future<void> init() async {}
 
