@@ -5,6 +5,7 @@ import 'package:bornocode_task/core/sync/sync_store.dart';
 import 'package:bornocode_task/features/auth/domain/app_user.dart';
 import 'package:bornocode_task/features/auth/presentation/auth_state.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
+import 'package:bornocode_task/features/downloads/data/download_manager.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -23,6 +24,8 @@ final syncLifecycleProvider = Provider<void>((ref) {
   final engine = ref.watch(syncEngineProvider);
   final store = ref.watch(syncStoreProvider);
 
+  final downloads = ref.watch(downloadManagerProvider);
+
   // One at a time, so a quick logout and login cannot overlap.
   var queue = Future<void>.value();
   ref.listen(currentUserProvider, (previous, next) {
@@ -30,14 +33,21 @@ final syncLifecycleProvider = Provider<void>((ref) {
     final AppUser? user = next.value;
     queue = queue.then((_) async {
       await engine.stop();
+      await downloads.pause();
       if (user == null) return;
       await store.openFor(user.id);
       engine.start();
+      unawaited(downloads.resume());
     });
   }, fireImmediately: true);
 
   final connection = Connectivity().onConnectivityChanged.listen((results) {
-    if (!results.contains(ConnectivityResult.none)) unawaited(engine.sync());
+    if (results.contains(ConnectivityResult.none)) return;
+    unawaited(engine.sync());
+    // Before login there is nothing to continue.
+    if (ref.read(currentUserProvider).value != null) {
+      unawaited(downloads.resume());
+    }
   });
   final lifecycle = AppLifecycleListener(onResume: engine.sync);
   ref.onDispose(() {

@@ -4,6 +4,7 @@ import 'package:bornocode_task/features/courses/presentation/course_main_action.
 import 'package:bornocode_task/features/courses/presentation/lesson_tile.dart';
 import 'package:bornocode_task/shared/message_view.dart';
 import 'package:bornocode_task/shared/sync_banner.dart';
+import 'package:bornocode_task/features/downloads/presentation/download_all_button.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -73,7 +74,18 @@ class CourseScreen extends ConsumerWidget {
                         Text('$done of ${lessons.length} lessons done'),
                       ],
                       const SizedBox(height: 24),
-                      Text('Lessons', style: theme.textTheme.titleMedium),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              'Lessons',
+                              style: theme.textTheme.titleMedium,
+                            ),
+                          ),
+                          if (detail.isEnrolled)
+                            DownloadAllButton(lessons: lessons),
+                        ],
+                      ),
                     ],
                   ),
                 ),

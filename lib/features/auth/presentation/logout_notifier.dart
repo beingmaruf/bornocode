@@ -4,6 +4,7 @@ import 'package:bornocode_task/core/database/app_database.dart';
 import 'package:bornocode_task/core/sync/sync_engine.dart';
 import 'package:bornocode_task/core/sync/sync_store.dart';
 import 'package:bornocode_task/features/auth/data/auth_repository.dart';
+import 'package:bornocode_task/features/downloads/data/download_manager.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// Logs out and removes the student's data from the phone. The state is true
@@ -21,6 +22,7 @@ class LogoutNotifier extends Notifier<bool> {
     final store = ref.read(syncStoreProvider);
     final database = ref.read(appDatabaseProvider);
     final auth = ref.read(authRepositoryProvider);
+    final downloads = ref.read(downloadManagerProvider);
     try {
       if (!discardUnsent) {
         await engine.sync().timeout(
@@ -30,6 +32,7 @@ class LogoutNotifier extends Notifier<bool> {
         if (await store.watchPendingCount().first > 0) return false;
       }
       await engine.stop();
+      await downloads.removeAll();
       await auth.logout();
       await database.clearAll();
       return true;

@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:bornocode_task/core/network/api_exception.dart';
 import 'package:bornocode_task/features/lesson/domain/playback_source.dart';
@@ -59,10 +60,12 @@ class LessonPlayback extends ChangeNotifier {
       Object? failure;
       for (final source in await _loadSources()) {
         if (_disposed) return;
-        final player = VideoPlayerController.networkUrl(
-          source.uri,
-          formatHint: source.isHls ? VideoFormat.hls : null,
-        );
+        final player = source.uri.isScheme('file')
+            ? VideoPlayerController.file(File.fromUri(source.uri))
+            : VideoPlayerController.networkUrl(
+                source.uri,
+                formatHint: source.isHls ? VideoFormat.hls : null,
+              );
         try {
           await player.initialize().timeout(const Duration(seconds: 20));
           await player.seekTo(resumePoint(_position, player.value.duration));

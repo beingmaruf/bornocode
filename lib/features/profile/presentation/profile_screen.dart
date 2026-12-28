@@ -1,6 +1,7 @@
 import 'package:bornocode_task/core/sync/sync_controller.dart';
 import 'package:bornocode_task/features/auth/presentation/auth_state.dart';
 import 'package:bornocode_task/features/auth/presentation/logout_notifier.dart';
+import 'package:bornocode_task/features/downloads/presentation/storage_tile.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -61,6 +62,7 @@ class ProfileScreen extends ConsumerWidget {
                 ? null
                 : const Text('Will upload when you are back online'),
           ),
+          const StorageTile(),
           const Divider(),
           ListTile(
             leading: const Icon(Icons.logout),

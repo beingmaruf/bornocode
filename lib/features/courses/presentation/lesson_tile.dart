@@ -1,5 +1,6 @@
 import 'package:bornocode_task/features/courses/domain/lesson_item.dart';
 import 'package:bornocode_task/shared/format.dart';
+import 'package:bornocode_task/features/downloads/presentation/download_button.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
@@ -46,6 +47,9 @@ class LessonTile extends StatelessWidget {
           if (lesson.isPreview && !isEnrolled) 'Free preview',
         ].join('  ·  '),
       ),
+      trailing: item.canDownload && isEnrolled
+          ? DownloadButton(lessonId: lesson.id)
+          : null,
       onTap: () => context.push('/lesson/${lesson.id}'),
     );
   }
