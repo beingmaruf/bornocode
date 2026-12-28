@@ -3,8 +3,8 @@ import 'package:bornocode_task/features/lesson/presentation/swipe_state.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-/// Lets the video rise and grow under the finger on the way to full screen,
-/// and sink and shrink on the way back.
+/// Lets the video grow in every direction under the finger on the way to full
+/// screen, and shrink and sink on the way back.
 class SwipeToFullscreen extends ConsumerWidget {
   const SwipeToFullscreen({
     required this.isFullscreen,
@@ -40,10 +40,10 @@ class SwipeToFullscreen extends ConsumerWidget {
         builder: (context, offset, child) {
           final pulled = offset / SwipeState.limit;
           return Transform.translate(
-            offset: Offset(0, offset * 0.6),
+            offset: Offset(0, pulled < 0 ? 0 : offset * 0.4),
             child: Transform.scale(
-              // Up is negative: 15% larger. Down: 25% smaller.
-              scale: pulled < 0 ? 1 - pulled * 0.15 : 1 - pulled * 0.25,
+              // Up is negative, so the video gets up to 30% larger.
+              scale: 1 - pulled * 0.3,
               child: child,
             ),
           );

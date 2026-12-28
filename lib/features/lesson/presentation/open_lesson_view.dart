@@ -62,29 +62,11 @@ class OpenLessonView extends ConsumerWidget {
     return Scaffold(
       // A video or audio lesson has its back button on the player.
       appBar: player == null ? AppBar(title: Text(lesson.title)) : null,
+      // Laid out from the bottom, so that the video is painted last and can grow
+      // over the notes.
       body: Column(
+        verticalDirection: VerticalDirection.up,
         children: [
-          if (player != null)
-            AnnotatedRegion(
-              value: SystemUiOverlayStyle.light,
-              child: ColoredBox(
-                color: Colors.black,
-                child: SafeArea(
-                  bottom: false,
-                  child: Center(
-                    heightFactor: 1,
-                    // Leaves room for the notes on a wide screen, and while
-                    // the phone is still turning back from full screen.
-                    child: ConstrainedBox(
-                      constraints: BoxConstraints(
-                        maxHeight: MediaQuery.sizeOf(context).height * 0.6,
-                      ),
-                      child: player,
-                    ),
-                  ),
-                ),
-              ),
-            ),
           Expanded(
             child: SwipeDimmed(
               child: ListView(
@@ -118,6 +100,27 @@ class OpenLessonView extends ConsumerWidget {
               ),
             ),
           ),
+          if (player != null)
+            AnnotatedRegion(
+              value: SystemUiOverlayStyle.light,
+              child: ColoredBox(
+                color: Colors.black,
+                child: SafeArea(
+                  bottom: false,
+                  child: Center(
+                    heightFactor: 1,
+                    // Leaves room for the notes on a wide screen, and while
+                    // the phone is still turning back from full screen.
+                    child: ConstrainedBox(
+                      constraints: BoxConstraints(
+                        maxHeight: MediaQuery.sizeOf(context).height * 0.6,
+                      ),
+                      child: player,
+                    ),
+                  ),
+                ),
+              ),
+            ),
         ],
       ),
       bottomNavigationBar: SwipeDimmed(child: NextStepButton(item: item)),
