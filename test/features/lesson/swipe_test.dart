@@ -40,8 +40,10 @@ void main() {
     await finger.moveBy(const Offset(0, -40));
     await tester.pump();
     final pulled = tester.getRect(find.byKey(video));
-    expect(pulled.center.dy, lessThan(start.center.dy));
-    expect(pulled.width, greaterThan(start.width));
+    expect(pulled.top, lessThan(start.top));
+    expect(pulled.bottom, greaterThan(start.bottom));
+    expect(pulled.left, lessThan(start.left));
+    expect(pulled.right, greaterThan(start.right));
 
     // Held still, so that it is not a flick.
     await tester.pump(const Duration(seconds: 1));
