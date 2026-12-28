@@ -125,6 +125,4 @@ a payment, and a 32-minute video.
   a token.
 - Downloads run only while the app is open, are not encrypted, and there is no
   "Wi-Fi only" setting yet.
-- If the app is killed during a video, up to 10 seconds of progress can be lost.
-- On iPhone a paused video keeps loading. The video package has no setting for it.
 - The app is in English only.
