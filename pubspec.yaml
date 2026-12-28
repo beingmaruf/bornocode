@@ -48,6 +48,7 @@ dependencies:
   web_socket_channel: ^3.0.3
   webview_flutter: ^4.14.1
   cached_network_image: ^4.1.2
+  wakelock_plus: ^1.8.2
 
 dev_dependencies:
   flutter_test:

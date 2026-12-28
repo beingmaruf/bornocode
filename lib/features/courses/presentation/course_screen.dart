@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/sync/sync_store.dart';
+import '../../../shared/format.dart';
 import '../../../shared/message_view.dart';
 import '../../../shared/sync_widgets.dart';
 import '../data/course_repository.dart';
@@ -186,6 +187,3 @@ class _LessonTile extends StatelessWidget {
     );
   }
 }
-
-String formatDuration(int seconds) =>
-    '${seconds ~/ 60}:${(seconds % 60).toString().padLeft(2, '0')}';
