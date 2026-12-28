@@ -53,7 +53,7 @@ class CourseScreen extends ConsumerWidget {
           const SyncBanner(),
           Expanded(
             child: ListView(
-              padding: const EdgeInsets.only(bottom: 24),
+              padding: const EdgeInsets.only(top: 8, bottom: 24),
               children: [
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 16),

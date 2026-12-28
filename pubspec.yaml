@@ -50,6 +50,7 @@ dependencies:
   cached_network_image: ^4.1.2
   wakelock_plus: ^1.8.2
   logger: ^2.8.0
+  flutter_markdown_plus: ^2.0.2
 
 dev_dependencies:
   flutter_test:
@@ -63,12 +64,8 @@ dev_dependencies:
   flutter_lints: ^6.0.0
   drift_dev: ^2.36.0
   build_runner: ^2.17.2
-  mocktail: ^1.0.5
-
-# For information on the generic Dart part of this file, see the
-# following page: https://dart.dev/tools/pub/pubspec
-
-# The following section is specific to Flutter packages.
+  video_player_platform_interface: ^6.9.0
+  wakelock_plus_platform_interface: ^1.7.0
 flutter:
 
   # The following line ensures that the Material Icons font is

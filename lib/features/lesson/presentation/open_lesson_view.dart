@@ -5,6 +5,7 @@ import 'package:bornocode_task/features/lesson/presentation/lesson_playback_prov
 import 'package:bornocode_task/features/lesson/presentation/next_step_button.dart';
 import 'package:bornocode_task/features/lesson/presentation/player_view.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_markdown_plus/flutter_markdown_plus.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// A lesson the student may open: player or text, notes and the next step.
@@ -44,9 +45,12 @@ class OpenLessonView extends ConsumerWidget {
                   if (lesson.content?.isNotEmpty ?? false)
                     Padding(
                       padding: const EdgeInsets.all(16),
-                      child: SelectableText(
-                        lesson.content!,
-                        style: Theme.of(context).textTheme.bodyLarge,
+                      child: MarkdownBody(
+                        data: lesson.content!,
+                        selectable: true,
+                        styleSheet: MarkdownStyleSheet(
+                          p: Theme.of(context).textTheme.bodyLarge,
+                        ),
                       ),
                     ),
                   LessonNotes(

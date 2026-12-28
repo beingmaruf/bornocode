@@ -69,7 +69,9 @@ class ApiException implements Exception {
       code == unknown ||
       statusCode == 429 ||
       statusCode == 500 ||
-      statusCode == 502;
+      statusCode == 502 ||
+      statusCode == 503 ||
+      statusCode == 504;
 
   @override
   String toString() => 'ApiException($code, $statusCode): $message';

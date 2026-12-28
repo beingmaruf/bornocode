@@ -66,6 +66,17 @@ void main() {
     expect(e.isRetryable, isTrue);
   });
 
+  test('a server that is down for a moment is tried again', () {
+    for (final status in [500, 502, 503, 504]) {
+      final e = ApiException.fromDio(
+        withResponse(status, {
+          'error': {'code': 'UNAVAILABLE', 'message': 'Try later'},
+        }),
+      );
+      expect(e.isRetryable, isTrue, reason: '$status');
+    }
+  });
+
   test('a non-JSON server error does not crash', () {
     final e = ApiException.fromDio(withResponse(502, '<html>Bad gateway'));
     expect(e.code, ApiException.unknown);

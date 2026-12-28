@@ -66,12 +66,12 @@ class PlayerControls extends StatelessWidget {
               onPressed: () => playback.seek(position - 10),
             ),
             IconButton.filled(
-              tooltip: value.isPlaying ? 'Pause' : 'Play',
+              tooltip: playback.isActive ? 'Pause' : 'Play',
               iconSize: 32,
               icon: Icon(
                 value.isCompleted
                     ? Icons.replay
-                    : value.isPlaying
+                    : playback.isActive
                     ? Icons.pause
                     : Icons.play_arrow,
               ),

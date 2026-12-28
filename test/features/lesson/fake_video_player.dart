@@ -1,0 +1,57 @@
+import 'dart:async';
+
+import 'package:video_player_platform_interface/video_player_platform_interface.dart';
+
+/// A player whose events are sent by the test.
+class FakeVideoPlayer extends VideoPlayerPlatform {
+  final events = StreamController<VideoEvent>.broadcast(sync: true);
+  final calls = <String>[];
+  Duration position = Duration.zero;
+
+  void send(VideoEventType type, {bool? isPlaying}) =>
+      events.add(VideoEvent(eventType: type, isPlaying: isPlaying));
+
+  @override
+  Future<void> init() async {}
+
+  @override
+  Future<int?> createWithOptions(VideoCreationOptions options) async => 1;
+
+  @override
+  Stream<VideoEvent> videoEventsFor(int playerId) {
+    scheduleMicrotask(
+      () => events.add(
+        VideoEvent(
+          eventType: VideoEventType.initialized,
+          duration: const Duration(seconds: 30),
+        ),
+      ),
+    );
+    return events.stream;
+  }
+
+  @override
+  Future<void> play(int playerId) async => calls.add('play');
+
+  @override
+  Future<void> pause(int playerId) async => calls.add('pause');
+
+  @override
+  Future<void> seekTo(int playerId, Duration position) async =>
+      this.position = position;
+
+  @override
+  Future<Duration> getPosition(int playerId) async => position;
+
+  @override
+  Future<void> setLooping(int playerId, bool looping) async {}
+
+  @override
+  Future<void> setVolume(int playerId, double volume) async {}
+
+  @override
+  Future<void> setPlaybackSpeed(int playerId, double speed) async {}
+
+  @override
+  Future<void> dispose(int playerId) async {}
+}
