@@ -50,7 +50,7 @@ class QuizResultView extends ConsumerWidget {
             const SizedBox(height: 32),
             Text(
               hidden
-                  ? 'Your answers. The solution is hidden for this attempt.'
+                  ? 'Your answers. Correct answers are shown once you pass.'
                   : 'Your answers',
               style: theme.textTheme.titleMedium,
             ),

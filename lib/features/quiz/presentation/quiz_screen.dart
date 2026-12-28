@@ -51,7 +51,7 @@ class QuizScreen extends ConsumerWidget {
             title: Text(
               limit == null
                   ? 'No time limit'
-                  : '${formatDuration(limit)} minutes',
+                  : '${formatDuration(limit)} to finish',
             ),
             subtitle: limit == null
                 ? null

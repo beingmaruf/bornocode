@@ -32,36 +32,39 @@ class QuestionCard extends StatelessWidget {
           for (final (i, option) in question.options.indexed)
             Semantics(
               selected: selected.contains(i),
-              child: ListTile(
-                contentPadding: const EdgeInsets.symmetric(horizontal: 8),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                selected: selected.contains(i),
-                selectedTileColor: theme.colorScheme.secondaryContainer,
-                selectedColor: theme.colorScheme.onSecondaryContainer,
-                leading: Icon(
-                  question.isMultiple
-                      ? selected.contains(i)
-                            ? Icons.check_box
-                            : Icons.check_box_outline_blank
+              child: Padding(
+                padding: const EdgeInsets.only(bottom: 4),
+                child: ListTile(
+                  contentPadding: const EdgeInsets.symmetric(horizontal: 8),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  selected: selected.contains(i),
+                  selectedTileColor: theme.colorScheme.secondaryContainer,
+                  selectedColor: theme.colorScheme.onSecondaryContainer,
+                  leading: Icon(
+                    question.isMultiple
+                        ? selected.contains(i)
+                              ? Icons.check_box
+                              : Icons.check_box_outline_blank
+                        : selected.contains(i)
+                        ? Icons.radio_button_checked
+                        : Icons.radio_button_off,
+                  ),
+                  title: Text(option),
+                  trailing: correct == null
+                      ? null
+                      : correct.contains(i)
+                      ? const Icon(Icons.check, semanticLabel: 'Correct answer')
                       : selected.contains(i)
-                      ? Icons.radio_button_checked
-                      : Icons.radio_button_off,
+                      ? Icon(
+                          Icons.close,
+                          color: theme.colorScheme.error,
+                          semanticLabel: 'Wrong',
+                        )
+                      : null,
+                  onTap: onChoose == null ? null : () => onChoose!(i),
                 ),
-                title: Text(option),
-                trailing: correct == null
-                    ? null
-                    : correct.contains(i)
-                    ? const Icon(Icons.check, semanticLabel: 'Correct answer')
-                    : selected.contains(i)
-                    ? Icon(
-                        Icons.close,
-                        color: theme.colorScheme.error,
-                        semanticLabel: 'Wrong',
-                      )
-                    : null,
-                onTap: onChoose == null ? null : () => onChoose!(i),
               ),
             ),
           if (question.explanation?.isNotEmpty ?? false)
