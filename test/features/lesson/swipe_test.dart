@@ -16,6 +16,7 @@ void main() {
             child: SwipeToFullscreen(
               isFullscreen: isFullscreen,
               onToggle: () => switches++,
+              onVolumeTouched: () {},
               child: const SizedBox(
                 key: video,
                 width: 320,

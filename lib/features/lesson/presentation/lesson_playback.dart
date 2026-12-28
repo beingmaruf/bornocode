@@ -37,6 +37,7 @@ class LessonPlayback extends ChangeNotifier {
   /// A long video starts with an index of about 1 MB, which takes a minute on
   /// a very slow connection. A lost connection fails earlier by itself.
   static const _startLimit = Duration(minutes: 2);
+  static const _doubleTap = Duration(milliseconds: 300);
   static const _slowAfter = Duration(seconds: 8);
 
   final Future<List<PlaybackSource>> Function() _loadSources;
@@ -50,6 +51,9 @@ class LessonPlayback extends ChangeNotifier {
   bool _wasPlaying = false;
   bool _wasActive = false;
   bool _wantsToPlay = false;
+  bool _isHeld = false;
+  bool _isMuted = false;
+  DateTime? _toggledAt;
   bool _disposed = false;
   bool _isSlowToStart = false;
   Timer? _slowTimer;
@@ -82,6 +86,14 @@ class LessonPlayback extends ChangeNotifier {
   /// Where the seek bar stands: under the finger while it is dragged.
   int get shownSeconds => _dragSeconds ?? _position;
 
+  bool get isMuted => _isMuted;
+
+  /// Nothing to show yet at the current place.
+  bool get isLoading {
+    final value = _player?.value;
+    return value != null && value.isBuffering && !value.isCompleted;
+  }
+
   /// Stopped only because the next part has not arrived yet.
   bool get isWaiting {
     final value = _player?.value;
@@ -100,6 +112,7 @@ class LessonPlayback extends ChangeNotifier {
   Future<void> load({bool autoplay = false}) async {
     _error = null;
     _dragSeconds = null;
+    _wantsToPlay = autoplay;
     final old = _player;
     _player = null;
     _stopSlowTimer();
@@ -135,8 +148,8 @@ class LessonPlayback extends ChangeNotifier {
         }
         _stopSlowTimer();
         _player = player..addListener(_onTick);
-        _wantsToPlay = autoplay;
-        if (autoplay) await player.play();
+        if (_isMuted) await player.setVolume(0);
+        if (_wantsToPlay && !_isHeld) await player.play();
         notifyListeners();
         return;
       }
@@ -200,13 +213,31 @@ class LessonPlayback extends ChangeNotifier {
     unawaited(_save(_position, completed: false));
   }
 
+  /// Keeps the video still while something is explained on top of it. It goes
+  /// on loading.
+  Future<void> hold() {
+    _isHeld = true;
+    return pause();
+  }
+
+  /// Plays now, or as soon as the video has loaded.
+  Future<void> start() async {
+    _isHeld = false;
+    _wantsToPlay = true;
+    await _player?.play();
+  }
+
   Future<void> toggle() async {
     final player = _player;
     if (player == null) return;
+    // A double tap on the button means the same as a single one.
+    final now = DateTime.now();
+    final last = _toggledAt;
+    if (last != null && now.difference(last) < _doubleTap) return;
+    _toggledAt = now;
     if (isActive) return pause();
     if (player.value.isCompleted) await player.seekTo(Duration.zero);
-    _wantsToPlay = true;
-    await player.play();
+    await start();
   }
 
   Future<void> pause() async {
@@ -223,12 +254,23 @@ class LessonPlayback extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Several skips in a row add up, also before the video has caught up.
+  Future<void> skip(int seconds) => seek(shownSeconds + seconds);
+
+  Future<void> setMuted(bool value) async {
+    _isMuted = value;
+    notifyListeners();
+    await _player?.setVolume(value ? 0 : 1);
+  }
+
   Future<void> seek(int seconds) async {
     final player = _player;
     if (player == null) return;
-    final end = player.value.duration.inSeconds;
-    await player.seekTo(Duration(seconds: seconds.clamp(0, end)));
-    if (_disposed) return;
+    final target = seconds.clamp(0, player.value.duration.inSeconds);
+    dragTo(target);
+    await player.seekTo(Duration(seconds: target));
+    // A later jump may already be on its way.
+    if (_disposed || _dragSeconds != target) return;
     _dragSeconds = null;
     notifyListeners();
   }

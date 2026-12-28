@@ -33,7 +33,7 @@ void main() {
             isFullscreen: false,
             showControls: true,
             onToggleFullscreen: () {},
-            onTap: () {},
+            tapArea: const SizedBox(),
             onControlTouched: () {},
           ),
         ),
