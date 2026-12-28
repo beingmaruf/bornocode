@@ -256,6 +256,57 @@ void main() {
     expect(server.cursors.last, saved);
   });
 
+  group('downloads only when there may be something new:', () {
+    late SyncEngine quick;
+
+    setUp(() async {
+      quick = SyncEngine(
+        api: ApiClient(Dio()..httpClientAdapter = server),
+        store: store,
+        debounce: Duration.zero,
+        quiet: const Duration(milliseconds: 300),
+      )..start();
+      await quick.sync();
+      server.cursors.clear();
+    });
+    tearDown(() => quick.dispose());
+
+    Future<void> settle([int milliseconds = 100]) =>
+        Future<void>.delayed(Duration(milliseconds: milliseconds));
+
+    test('saving progress only uploads', () async {
+      await store.saveProgress('l1', positionSeconds: 10);
+      await settle();
+      expect(server.received, hasLength(1));
+      expect(await pending(), 0);
+      expect(server.cursors, isEmpty);
+    });
+
+    test('a change made elsewhere is downloaded at once', () async {
+      quick.serverChanged('note');
+      await settle();
+      expect(server.cursors, hasLength(1));
+    });
+
+    test('the echo of an upload waits until the uploads pause', () async {
+      for (final seconds in [10, 20, 30]) {
+        await store.saveProgress('l1', positionSeconds: seconds);
+        await settle();
+        quick.serverChanged('progress');
+      }
+      await settle();
+      expect(server.cursors, isEmpty);
+      await settle(400);
+      expect(server.cursors, hasLength(1));
+    });
+
+    test('enrolling also downloads the unlocked lessons', () async {
+      await store.enroll('c1');
+      await settle();
+      expect(server.cursors, hasLength(1));
+    });
+  });
+
   test('unsent work survives logging in again, but not a new user', () async {
     await store.saveProgress('l1', positionSeconds: 10);
     await store.openFor('student-1');

@@ -21,7 +21,7 @@ the API docs. Payments are the test payments of the API: no real money is used.
 The app uses the provided API by default. To use another server:
 
 ```sh
-flutter run --dart-define=API_BASE_URL=https://host/api/v1
+flutter run --dart-define=API_BASE_URL=https://host/api/v1 --dart-define=WS_URL=wss://host/ws
 ```
 
 Release build: `flutter build apk --release`. It is signed with the key in
@@ -63,10 +63,15 @@ flowchart LR
   UI -->|save| DB
   DB -->|waiting changes| Sync
   Sync -->|/sync/push| API
+  API -.->|sync.changed over WebSocket| Sync
   API -->|/sync/pull since the last cursor| Sync
   Sync --> DB
 ```
 
+- **Downloads only when there is news.** The WebSocket event `sync.changed` says
+  when to pull. It also reports the phone's own uploads. Those are recognised, so
+  watching a video uploads progress without downloading anything. Without the
+  socket, sync still runs when the app opens and when the connection returns.
 - **Sending twice is safe.** Every change has its own id, so a lost answer does
   not apply it again.
 - **Two devices, one note.** The server's text stays, and the student's text is
@@ -118,8 +123,6 @@ a payment, and a 32-minute video.
 
 - Courses cannot be browsed before login: every course endpoint of the API needs
   a token.
-- Changes from the server arrive with the next sync, not instantly. The WebSocket
-  is not used.
 - Downloads run only while the app is open, are not encrypted, and there is no
   "Wi-Fi only" setting yet.
 - If the app is killed during a video, up to 10 seconds of progress can be lost.

@@ -46,7 +46,8 @@ class LevelControl {
       PlayerHint(
         icon: switch (level) {
           DeviceLevel.brightness => Icons.brightness_6,
-          DeviceLevel.volume when value == 0 => Icons.volume_off,
+          // Shown as 0%.
+          DeviceLevel.volume when value < 0.005 => Icons.volume_off,
           DeviceLevel.volume => Icons.volume_up,
         },
         alignment: const Alignment(0, -0.8),
