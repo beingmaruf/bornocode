@@ -4,6 +4,7 @@ import 'package:bornocode_task/features/auth/presentation/logout_notifier.dart';
 import 'package:bornocode_task/features/downloads/presentation/storage_tile.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 class ProfileScreen extends ConsumerWidget {
   const ProfileScreen({super.key});
@@ -63,6 +64,12 @@ class ProfileScreen extends ConsumerWidget {
                 : const Text('Will upload when you are back online'),
           ),
           const StorageTile(),
+          ListTile(
+            leading: const Icon(Icons.receipt_long_outlined),
+            title: const Text('My purchases'),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => context.push('/orders'),
+          ),
           const Divider(),
           ListTile(
             leading: const Icon(Icons.logout),

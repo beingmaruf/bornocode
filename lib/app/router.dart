@@ -10,6 +10,8 @@ import 'package:bornocode_task/features/lesson/presentation/lesson_screen.dart';
 import 'package:bornocode_task/features/profile/presentation/profile_screen.dart';
 import 'package:bornocode_task/features/quiz/presentation/quiz_attempt_screen.dart';
 import 'package:bornocode_task/features/quiz/presentation/quiz_screen.dart';
+import 'package:bornocode_task/features/checkout/presentation/checkout_screen.dart';
+import 'package:bornocode_task/features/checkout/presentation/orders_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -58,6 +60,13 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/course/:id',
         builder: (_, state) => CourseScreen(id: state.pathParameters['id']!),
+        routes: [
+          GoRoute(
+            path: 'checkout',
+            builder: (_, state) =>
+                CheckoutScreen(courseId: state.pathParameters['id']!),
+          ),
+        ],
       ),
       GoRoute(
         path: '/lesson/:id',
@@ -74,6 +83,7 @@ final routerProvider = Provider<GoRouter>((ref) {
           ),
         ],
       ),
+      GoRoute(path: '/orders', builder: (_, _) => const OrdersScreen()),
       StatefulShellRoute.indexedStack(
         builder: (_, _, shell) => BottomNavScreen(shell: shell),
         branches: [

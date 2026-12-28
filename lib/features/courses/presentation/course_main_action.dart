@@ -28,7 +28,7 @@ class CourseMainAction extends ConsumerWidget {
               child: const Text('Join for free'),
             )
           : FilledButton(
-              onPressed: null,
+              onPressed: () => context.push('/course/${course.id}/checkout'),
               child: Text('Buy for ${formatPrice(course.price)}'),
             );
     }
