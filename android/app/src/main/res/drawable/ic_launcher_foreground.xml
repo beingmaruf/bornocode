@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- An open book with a play sign on the right page. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M52.5,40 C46,35 36,33 27,34 L27,70 C36,69 46,71 52.5,76 Z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M55.5,40 C62,35 72,33 81,34 L81,70 C72,69 62,71 55.5,76 Z" />
+    <path
+        android:fillColor="#0F6B5C"
+        android:pathData="M63,44 L76,52.5 L63,61 Z" />
+</vector>
