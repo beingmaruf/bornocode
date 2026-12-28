@@ -1,120 +1,116 @@
+import 'package:bornocode_task/app/theme.dart';
 import 'package:bornocode_task/features/lesson/presentation/lesson_playback.dart';
 import 'package:bornocode_task/features/lesson/presentation/player_controls.dart';
+import 'package:bornocode_task/features/lesson/presentation/player_message.dart';
 import 'package:flutter/material.dart';
 import 'package:video_player/video_player.dart';
 
-/// Picture (or audio artwork) with its controls.
+/// Picture (or audio artwork) with its controls on top.
 class PlayerView extends StatelessWidget {
   const PlayerView({
     required this.playback,
     required this.isAudio,
     required this.isFullscreen,
+    required this.showControls,
     required this.onToggleFullscreen,
+    required this.onTap,
+    required this.onControlTouched,
     super.key,
   });
+
+  /// The player is dark in both themes, because it sits on a picture.
+  static final _theme = buildTheme(Brightness.dark).copyWith(
+    iconButtonTheme: IconButtonThemeData(
+      style: IconButton.styleFrom(foregroundColor: Colors.white),
+    ),
+  );
 
   final LessonPlayback playback;
   final bool isAudio;
   final bool isFullscreen;
+  final bool showControls;
   final VoidCallback onToggleFullscreen;
+  final VoidCallback onTap;
+  final VoidCallback onControlTouched;
 
   @override
   Widget build(BuildContext context) {
-    return ListenableBuilder(
-      listenable: playback,
-      builder: (context, _) {
-        final player = playback.player;
-        final picture = ColoredBox(
-          color: Colors.black,
-          child: Center(child: _picture(context, player)),
-        );
-        final controls = player == null || playback.error != null
-            ? const SizedBox.shrink()
-            : PlayerControls(
+    final view = Theme(
+      data: _theme,
+      child: Material(
+        color: Colors.black,
+        child: ListenableBuilder(
+          listenable: playback,
+          builder: (context, _) {
+            final player = playback.player;
+            return player == null || playback.error != null
+                ? Stack(
+                    children: [
+                      PlayerMessage(playback: playback),
+                      const BackButton(),
+                    ],
+                  )
+                : _player(context, player);
+          },
+        ),
+      ),
+    );
+    return isFullscreen ? view : AspectRatio(aspectRatio: 16 / 9, child: view);
+  }
+
+  Widget _player(BuildContext context, VideoPlayerController player) {
+    final value = player.value;
+    // Nothing is hidden behind the buttons of an audio lesson, and buttons
+    // that disappear cannot be found with a screen reader.
+    final isVisible =
+        showControls ||
+        isAudio ||
+        value.isCompleted ||
+        MediaQuery.accessibleNavigationOf(context);
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: onTap,
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          if (isAudio)
+            const Align(
+              alignment: Alignment(0, -0.85),
+              child: Icon(Icons.headphones, size: 40, color: Colors.white70),
+            )
+          else
+            Center(
+              child: AspectRatio(
+                aspectRatio: value.aspectRatio,
+                child: VideoPlayer(player),
+              ),
+            ),
+          IgnorePointer(
+            ignoring: !isVisible,
+            child: AnimatedOpacity(
+              opacity: isVisible ? 1 : 0,
+              duration: const Duration(milliseconds: 200),
+              child: PlayerControls(
                 playback: playback,
                 player: player,
                 showFullscreen: !isAudio,
                 isFullscreen: isFullscreen,
                 onToggleFullscreen: onToggleFullscreen,
-              );
-        return Column(
-          mainAxisSize: isFullscreen ? MainAxisSize.max : MainAxisSize.min,
-          children: [
-            if (isFullscreen)
-              Expanded(child: picture)
-            else
-              AspectRatio(aspectRatio: isAudio ? 2.4 : 16 / 9, child: picture),
-            controls,
-          ],
-        );
-      },
-    );
-  }
-
-  Widget _picture(BuildContext context, VideoPlayerController? player) {
-    if (playback.error != null) {
-      return Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(
-              playback.error!,
-              textAlign: TextAlign.center,
-              style: const TextStyle(color: Colors.white),
+                onTouched: onControlTouched,
+              ),
             ),
-            const SizedBox(height: 12),
-            FilledButton(
-              onPressed: () => playback.load(autoplay: true),
-              child: const Text('Try again'),
-            ),
-          ],
-        ),
-      );
-    }
-    if (player == null) {
-      return Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          const CircularProgressIndicator(),
-          if (playback.isSlowToStart)
-            const Padding(
-              padding: EdgeInsets.fromLTRB(16, 16, 16, 0),
-              child: Text(
-                'Your connection is slow. Still loading…',
-                textAlign: TextAlign.center,
-                style: TextStyle(color: Colors.white),
+          ),
+          if (value.isBuffering && !value.isCompleted)
+            const IgnorePointer(
+              child: Center(
+                child: SizedBox.square(
+                  dimension: 64,
+                  child: CircularProgressIndicator(color: Colors.white),
+                ),
               ),
             ),
         ],
-      );
-    }
-    return Stack(
-      alignment: Alignment.center,
-      children: [
-        if (isAudio)
-          const Icon(Icons.headphones, size: 64, color: Colors.white70)
-        else
-          GestureDetector(
-            onTap: playback.toggle,
-            child: AspectRatio(
-              aspectRatio: player.value.aspectRatio,
-              child: VideoPlayer(player),
-            ),
-          ),
-        if (player.value.isBuffering && !player.value.isCompleted)
-          // The dark circle keeps it visible on any picture.
-          const DecoratedBox(
-            decoration: BoxDecoration(
-              color: Colors.black54,
-              shape: BoxShape.circle,
-            ),
-            child: Padding(
-              padding: EdgeInsets.all(12),
-              child: CircularProgressIndicator(color: Colors.white),
-            ),
-          ),
-      ],
+      ),
     );
   }
 }

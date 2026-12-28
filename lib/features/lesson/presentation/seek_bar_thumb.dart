@@ -7,10 +7,10 @@ class SeekBarThumb extends SliderComponentShape {
 
   static const _radius = 8.0;
 
-  /// Tall, so that the thin bar is still easy to touch.
+  /// Taller than it looks, so that the thin bar is still easy to touch.
   @override
   Size getPreferredSize(bool isEnabled, bool isDiscrete) =>
-      const Size(_radius * 2, 48);
+      const Size(_radius * 2, 32);
 
   @override
   void paint(
