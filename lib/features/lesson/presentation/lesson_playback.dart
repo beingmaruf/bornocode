@@ -19,6 +19,10 @@ Duration resumePoint(int savedSeconds, Duration length) {
   return saved >= length - const Duration(seconds: 3) ? Duration.zero : saved;
 }
 
+/// Students rarely watch the closing seconds of a class, so 95% counts as done.
+bool isWatched(Duration position, Duration length) =>
+    length > Duration.zero && position >= length * 0.95;
+
 /// Plays one video or audio lesson and keeps its progress saved on the phone:
 /// every 10 seconds, on pause, when leaving, and at the end.
 class LessonPlayback extends ChangeNotifier {
@@ -36,7 +40,7 @@ class LessonPlayback extends ChangeNotifier {
   VideoPlayerController? _player;
   int _position;
   int _lastSaved = -1;
-  bool _ended = false;
+  bool _finished = false;
   bool _wasPlaying = false;
   bool _disposed = false;
   String? _error;
@@ -44,7 +48,6 @@ class LessonPlayback extends ChangeNotifier {
   /// Null until the media is ready.
   VideoPlayerController? get player => _player;
   String? get error => _error;
-  bool get ended => _ended;
   int get positionSeconds => _position;
 
   /// Also used to try again: continues from the last known position.
@@ -114,15 +117,14 @@ class LessonPlayback extends ChangeNotifier {
       if (!value.isPlaying) _saveNow();
     }
     _position = value.position.inSeconds;
-    if (value.isCompleted && !_ended) {
-      _ended = true;
+    final watched =
+        value.isCompleted || isWatched(value.position, value.duration);
+    if (watched && !_finished) {
+      _finished = true;
       _lastSaved = _position;
       unawaited(_save(_position, completed: true));
-    } else if (!value.isCompleted) {
-      _ended = false;
-      if (value.isPlaying && (_position - _lastSaved).abs() >= saveEvery) {
-        _saveNow();
-      }
+    } else if (value.isPlaying && (_position - _lastSaved).abs() >= saveEvery) {
+      _saveNow();
     }
     notifyListeners();
   }

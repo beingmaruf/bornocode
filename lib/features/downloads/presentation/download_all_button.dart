@@ -1,6 +1,6 @@
 import 'package:bornocode_task/features/courses/domain/lesson_item.dart';
-import 'package:bornocode_task/features/downloads/data/download_manager.dart';
 import 'package:bornocode_task/features/downloads/presentation/download_providers.dart';
+import 'package:bornocode_task/features/downloads/presentation/start_download.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -23,7 +23,7 @@ class DownloadAllButton extends ConsumerWidget {
     return TextButton.icon(
       icon: const Icon(Icons.download_outlined),
       label: const Text('Download all'),
-      onPressed: () => ref.read(downloadManagerProvider).add(missing),
+      onPressed: () => startDownload(context, ref, missing),
     );
   }
 }

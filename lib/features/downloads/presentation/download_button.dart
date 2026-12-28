@@ -1,6 +1,7 @@
 import 'package:bornocode_task/features/downloads/data/download_manager.dart';
 import 'package:bornocode_task/features/downloads/domain/download_state.dart';
 import 'package:bornocode_task/features/downloads/presentation/download_providers.dart';
+import 'package:bornocode_task/features/downloads/presentation/start_download.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -43,7 +44,7 @@ class DownloadButton extends ConsumerWidget {
       null => IconButton(
         tooltip: 'Download for offline',
         icon: const Icon(Icons.download_outlined),
-        onPressed: () => manager.add([lessonId]),
+        onPressed: () => startDownload(context, ref, [lessonId]),
       ),
       DownloadState.failed => IconButton(
         tooltip: 'Download failed. Try again',
