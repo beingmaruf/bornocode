@@ -87,7 +87,17 @@ class PlayerView extends StatelessWidget {
             ),
           ),
         if (player.value.isBuffering && !player.value.isCompleted)
-          const CircularProgressIndicator(),
+          // The dark circle keeps it visible on any picture.
+          const DecoratedBox(
+            decoration: BoxDecoration(
+              color: Colors.black54,
+              shape: BoxShape.circle,
+            ),
+            child: Padding(
+              padding: EdgeInsets.all(12),
+              child: CircularProgressIndicator(color: Colors.white),
+            ),
+          ),
       ],
     );
   }

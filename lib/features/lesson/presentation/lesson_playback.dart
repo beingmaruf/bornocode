@@ -42,6 +42,8 @@ class LessonPlayback extends ChangeNotifier {
   int _lastSaved = -1;
   bool _finished = false;
   bool _wasPlaying = false;
+  bool _wasActive = false;
+  bool _wantsToPlay = false;
   bool _disposed = false;
   String? _error;
 
@@ -49,6 +51,20 @@ class LessonPlayback extends ChangeNotifier {
   VideoPlayerController? get player => _player;
   String? get error => _error;
   int get positionSeconds => _position;
+
+  /// Stopped only because the next part has not arrived yet.
+  bool get isWaiting {
+    final value = _player?.value;
+    return value != null &&
+        value.isBuffering &&
+        !value.isPlaying &&
+        !value.isCompleted &&
+        _wantsToPlay;
+  }
+
+  /// Playing, or about to go on by itself when more data arrives. The player
+  /// reports a slow connection as "not playing", which is not a pause.
+  bool get isActive => (_player?.value.isPlaying ?? false) || isWaiting;
 
   /// Also used to try again: continues from the last known position.
   Future<void> load({bool autoplay = false}) async {
@@ -82,6 +98,7 @@ class LessonPlayback extends ChangeNotifier {
           return;
         }
         _player = player..addListener(_onTick);
+        _wantsToPlay = autoplay;
         if (autoplay) await player.play();
         notifyListeners();
         return;
@@ -108,15 +125,20 @@ class LessonPlayback extends ChangeNotifier {
       _saveNow();
       unawaited(WakelockPlus.disable());
       _wasPlaying = false;
+      _wasActive = false;
       _fail('The connection was lost. Your place is saved.');
       return;
     }
+    _position = value.position.inSeconds;
+    if (value.isCompleted) _wantsToPlay = false;
     if (value.isPlaying != _wasPlaying) {
       _wasPlaying = value.isPlaying;
-      unawaited(WakelockPlus.toggle(enable: value.isPlaying));
       if (!value.isPlaying) _saveNow();
     }
-    _position = value.position.inSeconds;
+    if (isActive != _wasActive) {
+      _wasActive = isActive;
+      unawaited(WakelockPlus.toggle(enable: isActive));
+    }
     final watched =
         value.isCompleted || isWatched(value.position, value.duration);
     if (watched && !_finished) {
@@ -138,12 +160,18 @@ class LessonPlayback extends ChangeNotifier {
   Future<void> toggle() async {
     final player = _player;
     if (player == null) return;
-    if (player.value.isPlaying) return player.pause();
+    if (isActive) return pause();
     if (player.value.isCompleted) await player.seekTo(Duration.zero);
+    _wantsToPlay = true;
     await player.play();
   }
 
-  Future<void> pause() async => _player?.pause();
+  Future<void> pause() async {
+    _wantsToPlay = false;
+    await _player?.pause();
+    // While waiting, the player itself sees no change and stays silent.
+    if (!_disposed && _player != null && _error == null) _onTick();
+  }
 
   Future<void> seek(int seconds) async {
     final player = _player;
