@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../core/sync/sync_controller.dart';
 import 'router.dart';
 import 'theme.dart';
 
@@ -9,6 +10,7 @@ class BornoLearnApp extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    ref.watch(syncLifecycleProvider);
     return MaterialApp.router(
       title: 'Borno Learn',
       debugShowCheckedModeBanner: false,
