@@ -23,6 +23,25 @@ final pendingChangesProvider = StreamProvider<int>(
   (ref) => ref.watch(syncStoreProvider).watchPendingCount(),
 );
 
+final lastSyncedProvider = StreamProvider<DateTime?>(
+  (ref) => ref.watch(syncStoreProvider).watchLastSyncedAt(),
+);
+
+final syncStatusProvider = NotifierProvider<SyncStatusNotifier, SyncStatus>(
+  SyncStatusNotifier.new,
+);
+
+class SyncStatusNotifier extends Notifier<SyncStatus> {
+  @override
+  SyncStatus build() {
+    final status = ref.watch(syncEngineProvider).status;
+    void update() => state = status.value;
+    status.addListener(update);
+    ref.onDispose(() => status.removeListener(update));
+    return status.value;
+  }
+}
+
 /// Runs sync while a student is logged in: at start, when the connection
 /// returns and when the app is opened again. The app watches it for its
 /// lifetime; screens read the database and never wait for it.
