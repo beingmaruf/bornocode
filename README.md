@@ -52,8 +52,10 @@ A short guide explains them before the first video.
 
 ## How it works
 
-Screens never wait for the server. They read the database on the phone, and sync
-keeps that database and the server in step.
+Courses, lessons, notes and progress are always read from the database on the
+phone, and sync keeps that database and the server in step. Only what cannot work
+offline asks the server directly: login, streaming, starting or submitting a quiz,
+and payment.
 
 ```mermaid
 flowchart LR
