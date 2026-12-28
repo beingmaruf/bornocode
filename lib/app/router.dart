@@ -9,7 +9,7 @@ import '../features/catalog/presentation/catalog_screen.dart';
 import '../features/home/presentation/home_screen.dart';
 import '../features/learning/presentation/my_learning_screen.dart';
 import '../features/profile/presentation/profile_screen.dart';
-import 'app_shell.dart';
+import 'bottom_nav_screen.dart';
 
 final routerProvider = Provider<GoRouter>((ref) {
   // The router is created once; this tells it to re-check who is logged in.
@@ -53,7 +53,7 @@ final routerProvider = Provider<GoRouter>((ref) {
         ),
       ),
       StatefulShellRoute.indexedStack(
-        builder: (_, _, shell) => AppShell(shell: shell),
+        builder: (_, _, shell) => BottomNavScreen(shell: shell),
         branches: [
           StatefulShellBranch(
             routes: [
