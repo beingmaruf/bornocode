@@ -1,4 +1,5 @@
 import 'package:bornocode_task/features/lesson/presentation/lesson_playback.dart';
+import 'package:bornocode_task/features/lesson/presentation/seek_bar_thumb.dart';
 import 'package:bornocode_task/shared/format.dart';
 import 'package:flutter/material.dart';
 import 'package:video_player/video_player.dart';
@@ -21,9 +22,10 @@ class PlayerControls extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
     final value = player.value;
     final end = value.duration.inSeconds;
-    final position = playback.positionSeconds.clamp(0, end);
+    final position = playback.shownSeconds.clamp(0, end);
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -33,17 +35,26 @@ class PlayerControls extends StatelessWidget {
             children: [
               Text(formatDuration(position)),
               Expanded(
-                child: Slider(
-                  value: position.toDouble(),
-                  max: end == 0 ? 1 : end.toDouble(),
-                  // The lighter part has already arrived on the phone.
-                  secondaryTrackValue: playback.loadedSeconds
-                      .clamp(position, end)
-                      .toDouble(),
-                  secondaryActiveColor: Theme.of(context).colorScheme.onSurface
-                      .withValues(alpha: 0.5),
-                  semanticFormatterCallback: (v) => formatDuration(v.round()),
-                  onChanged: (v) => playback.seek(v.round()),
+                child: SliderTheme(
+                  data: SliderThemeData(
+                    thumbShape: const SeekBarThumb(),
+                    thumbColor: colors.primary,
+                    overlayShape: SliderComponentShape.noOverlay,
+                    // The lighter part has already arrived on the phone.
+                    secondaryActiveTrackColor: colors.onSurface.withValues(
+                      alpha: 0.5,
+                    ),
+                  ),
+                  child: Slider(
+                    value: position.toDouble(),
+                    max: end == 0 ? 1 : end.toDouble(),
+                    secondaryTrackValue: playback.loadedSeconds
+                        .clamp(position, end)
+                        .toDouble(),
+                    semanticFormatterCallback: (v) => formatDuration(v.round()),
+                    onChanged: (v) => playback.dragTo(v.round()),
+                    onChangeEnd: (v) => playback.seek(v.round()),
+                  ),
                 ),
               ),
               Text(formatDuration(end)),

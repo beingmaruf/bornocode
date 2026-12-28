@@ -44,6 +44,7 @@ class LessonPlayback extends ChangeNotifier {
 
   VideoPlayerController? _player;
   int _position;
+  int? _dragSeconds;
   int _lastSaved = -1;
   bool _finished = false;
   bool _wasPlaying = false;
@@ -78,6 +79,9 @@ class LessonPlayback extends ChangeNotifier {
   bool get isSlowToStart => _isSlowToStart;
   int get positionSeconds => _position;
 
+  /// Where the seek bar stands: under the finger while it is dragged.
+  int get shownSeconds => _dragSeconds ?? _position;
+
   /// Stopped only because the next part has not arrived yet.
   bool get isWaiting {
     final value = _player?.value;
@@ -95,6 +99,7 @@ class LessonPlayback extends ChangeNotifier {
   /// Also used to try again: continues from the last known position.
   Future<void> load({bool autoplay = false}) async {
     _error = null;
+    _dragSeconds = null;
     final old = _player;
     _player = null;
     _stopSlowTimer();
@@ -211,11 +216,21 @@ class LessonPlayback extends ChangeNotifier {
     if (!_disposed && _player != null && _error == null) _onTick();
   }
 
+  /// Moves only the seek bar. The video jumps once, when the finger is lifted,
+  /// so that no data is spent on the places passed on the way.
+  void dragTo(int seconds) {
+    _dragSeconds = seconds;
+    notifyListeners();
+  }
+
   Future<void> seek(int seconds) async {
     final player = _player;
     if (player == null) return;
     final end = player.value.duration.inSeconds;
     await player.seekTo(Duration(seconds: seconds.clamp(0, end)));
+    if (_disposed) return;
+    _dragSeconds = null;
+    notifyListeners();
   }
 
   @override

@@ -6,6 +6,7 @@ import 'package:video_player_platform_interface/video_player_platform_interface.
 class FakeVideoPlayer extends VideoPlayerPlatform {
   final events = StreamController<VideoEvent>.broadcast(sync: true);
   final calls = <String>[];
+  final seeks = <Duration>[];
   Duration position = Duration.zero;
 
   /// How long the video needs before it can start.
@@ -48,8 +49,10 @@ class FakeVideoPlayer extends VideoPlayerPlatform {
   Future<void> pause(int playerId) async => calls.add('pause');
 
   @override
-  Future<void> seekTo(int playerId, Duration position) async =>
-      this.position = position;
+  Future<void> seekTo(int playerId, Duration position) async {
+    seeks.add(position);
+    this.position = position;
+  }
 
   @override
   Future<Duration> getPosition(int playerId) async => position;
