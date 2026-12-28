@@ -27,6 +27,8 @@ class ExploreScreen extends ConsumerWidget {
             child: TextField(
               controller: ref.watch(searchControllerProvider),
               onChanged: notifier.setSearch,
+              // Otherwise the keyboard returns when coming back from a course.
+              onTapOutside: (_) => FocusScope.of(context).unfocus(),
               textInputAction: TextInputAction.search,
               decoration: InputDecoration(
                 hintText: 'Search courses or teachers',
