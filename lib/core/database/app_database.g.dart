@@ -3869,6 +3869,223 @@ class DownloadsCompanion extends UpdateCompanion<Download> {
   }
 }
 
+class $QuizDraftsTable extends QuizDrafts
+    with TableInfo<$QuizDraftsTable, QuizDraft> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $QuizDraftsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _attemptIdMeta = const VerificationMeta(
+    'attemptId',
+  );
+  @override
+  late final GeneratedColumn<String> attemptId = GeneratedColumn<String>(
+    'attempt_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _answersMeta = const VerificationMeta(
+    'answers',
+  );
+  @override
+  late final GeneratedColumn<String> answers = GeneratedColumn<String>(
+    'answers',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [attemptId, answers];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'quiz_drafts';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<QuizDraft> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('attempt_id')) {
+      context.handle(
+        _attemptIdMeta,
+        attemptId.isAcceptableOrUnknown(data['attempt_id']!, _attemptIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_attemptIdMeta);
+    }
+    if (data.containsKey('answers')) {
+      context.handle(
+        _answersMeta,
+        answers.isAcceptableOrUnknown(data['answers']!, _answersMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_answersMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {attemptId};
+  @override
+  QuizDraft map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return QuizDraft(
+      attemptId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}attempt_id'],
+      )!,
+      answers: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}answers'],
+      )!,
+    );
+  }
+
+  @override
+  $QuizDraftsTable createAlias(String alias) {
+    return $QuizDraftsTable(attachedDatabase, alias);
+  }
+}
+
+class QuizDraft extends DataClass implements Insertable<QuizDraft> {
+  final String attemptId;
+  final String answers;
+  const QuizDraft({required this.attemptId, required this.answers});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['attempt_id'] = Variable<String>(attemptId);
+    map['answers'] = Variable<String>(answers);
+    return map;
+  }
+
+  QuizDraftsCompanion toCompanion(bool nullToAbsent) {
+    return QuizDraftsCompanion(
+      attemptId: Value(attemptId),
+      answers: Value(answers),
+    );
+  }
+
+  factory QuizDraft.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return QuizDraft(
+      attemptId: serializer.fromJson<String>(json['attemptId']),
+      answers: serializer.fromJson<String>(json['answers']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'attemptId': serializer.toJson<String>(attemptId),
+      'answers': serializer.toJson<String>(answers),
+    };
+  }
+
+  QuizDraft copyWith({String? attemptId, String? answers}) => QuizDraft(
+    attemptId: attemptId ?? this.attemptId,
+    answers: answers ?? this.answers,
+  );
+  QuizDraft copyWithCompanion(QuizDraftsCompanion data) {
+    return QuizDraft(
+      attemptId: data.attemptId.present ? data.attemptId.value : this.attemptId,
+      answers: data.answers.present ? data.answers.value : this.answers,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('QuizDraft(')
+          ..write('attemptId: $attemptId, ')
+          ..write('answers: $answers')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(attemptId, answers);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is QuizDraft &&
+          other.attemptId == this.attemptId &&
+          other.answers == this.answers);
+}
+
+class QuizDraftsCompanion extends UpdateCompanion<QuizDraft> {
+  final Value<String> attemptId;
+  final Value<String> answers;
+  final Value<int> rowid;
+  const QuizDraftsCompanion({
+    this.attemptId = const Value.absent(),
+    this.answers = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  QuizDraftsCompanion.insert({
+    required String attemptId,
+    required String answers,
+    this.rowid = const Value.absent(),
+  }) : attemptId = Value(attemptId),
+       answers = Value(answers);
+  static Insertable<QuizDraft> custom({
+    Expression<String>? attemptId,
+    Expression<String>? answers,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (attemptId != null) 'attempt_id': attemptId,
+      if (answers != null) 'answers': answers,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  QuizDraftsCompanion copyWith({
+    Value<String>? attemptId,
+    Value<String>? answers,
+    Value<int>? rowid,
+  }) {
+    return QuizDraftsCompanion(
+      attemptId: attemptId ?? this.attemptId,
+      answers: answers ?? this.answers,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (attemptId.present) {
+      map['attempt_id'] = Variable<String>(attemptId.value);
+    }
+    if (answers.present) {
+      map['answers'] = Variable<String>(answers.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('QuizDraftsCompanion(')
+          ..write('attemptId: $attemptId, ')
+          ..write('answers: $answers, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -3885,6 +4102,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   );
   late final $SyncMetaTable syncMeta = $SyncMetaTable(this);
   late final $DownloadsTable downloads = $DownloadsTable(this);
+  late final $QuizDraftsTable quizDrafts = $QuizDraftsTable(this);
   late final Index lessonsByCourse = Index(
     'lessons_by_course',
     'CREATE INDEX lessons_by_course ON lessons (course_id, position)',
@@ -3907,6 +4125,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     pendingMutations,
     syncMeta,
     downloads,
+    quizDrafts,
     lessonsByCourse,
     notesByLesson,
   ];
@@ -5984,6 +6203,153 @@ typedef $$DownloadsTableProcessedTableManager =
       Download,
       PrefetchHooks Function()
     >;
+typedef $$QuizDraftsTableCreateCompanionBuilder = QuizDraftsCompanion Function({
+  required String attemptId,
+  required String answers,
+  Value<int> rowid,
+});
+typedef $$QuizDraftsTableUpdateCompanionBuilder = QuizDraftsCompanion Function({
+  Value<String> attemptId,
+  Value<String> answers,
+  Value<int> rowid,
+});
+
+class $$QuizDraftsTableFilterComposer
+    extends Composer<_$AppDatabase, $QuizDraftsTable> {
+  $$QuizDraftsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get attemptId => $composableBuilder(
+    column: $table.attemptId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get answers => $composableBuilder(
+    column: $table.answers,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$QuizDraftsTableOrderingComposer
+    extends Composer<_$AppDatabase, $QuizDraftsTable> {
+  $$QuizDraftsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get attemptId => $composableBuilder(
+    column: $table.attemptId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get answers => $composableBuilder(
+    column: $table.answers,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$QuizDraftsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $QuizDraftsTable> {
+  $$QuizDraftsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get attemptId =>
+      $composableBuilder(column: $table.attemptId, builder: (column) => column);
+
+  GeneratedColumn<String> get answers =>
+      $composableBuilder(column: $table.answers, builder: (column) => column);
+}
+
+class $$QuizDraftsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $QuizDraftsTable,
+          QuizDraft,
+          $$QuizDraftsTableFilterComposer,
+          $$QuizDraftsTableOrderingComposer,
+          $$QuizDraftsTableAnnotationComposer,
+          $$QuizDraftsTableCreateCompanionBuilder,
+          $$QuizDraftsTableUpdateCompanionBuilder,
+          (
+            QuizDraft,
+            BaseReferences<_$AppDatabase, $QuizDraftsTable, QuizDraft>,
+          ),
+          QuizDraft,
+          PrefetchHooks Function()
+        > {
+  $$QuizDraftsTableTableManager(_$AppDatabase db, $QuizDraftsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$QuizDraftsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$QuizDraftsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$QuizDraftsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> attemptId = const Value.absent(),
+                Value<String> answers = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => QuizDraftsCompanion(
+                attemptId: attemptId,
+                answers: answers,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String attemptId,
+                required String answers,
+                Value<int> rowid = const Value.absent(),
+              }) => QuizDraftsCompanion.insert(
+                attemptId: attemptId,
+                answers: answers,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$QuizDraftsTable, QuizDraft>(table),
+                  BaseReferences<_$AppDatabase, $QuizDraftsTable, QuizDraft>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$QuizDraftsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $QuizDraftsTable,
+      QuizDraft,
+      $$QuizDraftsTableFilterComposer,
+      $$QuizDraftsTableOrderingComposer,
+      $$QuizDraftsTableAnnotationComposer,
+      $$QuizDraftsTableCreateCompanionBuilder,
+      $$QuizDraftsTableUpdateCompanionBuilder,
+      (QuizDraft, BaseReferences<_$AppDatabase, $QuizDraftsTable, QuizDraft>),
+      QuizDraft,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -6006,4 +6372,6 @@ class $AppDatabaseManager {
       $$SyncMetaTableTableManager(_db, _db.syncMeta);
   $$DownloadsTableTableManager get downloads =>
       $$DownloadsTableTableManager(_db, _db.downloads);
+  $$QuizDraftsTableTableManager get quizDrafts =>
+      $$QuizDraftsTableTableManager(_db, _db.quizDrafts);
 }

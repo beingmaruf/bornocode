@@ -2,6 +2,7 @@ import 'package:bornocode_task/core/sync/sync_store.dart';
 import 'package:bornocode_task/features/courses/data/course_repository.dart';
 import 'package:bornocode_task/features/courses/presentation/course_main_action.dart';
 import 'package:bornocode_task/features/courses/presentation/lesson_tile.dart';
+import 'package:bornocode_task/features/quiz/presentation/course_quizzes.dart';
 import 'package:bornocode_task/shared/message_view.dart';
 import 'package:bornocode_task/shared/sync_banner.dart';
 import 'package:bornocode_task/features/downloads/presentation/download_all_button.dart';
@@ -91,6 +92,7 @@ class CourseScreen extends ConsumerWidget {
                 ),
                 for (final item in lessons)
                   LessonTile(item: item, isEnrolled: detail.isEnrolled),
+                if (detail.isEnrolled) CourseQuizzes(courseId: id),
               ],
             ),
           ),
