@@ -1,9 +1,12 @@
 import 'package:bornocode_task/core/config/app_config.dart';
 import 'package:bornocode_task/core/network/api_exception.dart';
 import 'package:bornocode_task/core/network/auth_interceptor.dart';
+import 'package:bornocode_task/core/network/logger_interceptor.dart';
 import 'package:bornocode_task/core/session/session_store.dart';
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:logger/logger.dart';
 
 /// Thin wrapper over Dio: returns the `data` part and throws [ApiException].
 class ApiClient {
@@ -19,6 +22,12 @@ class ApiClient {
       ),
     );
     dio.interceptors.add(AuthInterceptor(dio: dio, store: store));
+    // After the auth interceptor, so that the token it adds is logged too.
+    if (kDebugMode) {
+      dio.interceptors.add(
+        LoggerInterceptor(Logger(printer: PrettyPrinter(methodCount: 0))),
+      );
+    }
     return ApiClient(dio);
   }
 
