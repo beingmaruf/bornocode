@@ -1,5 +1,5 @@
 name: bornocode_task
-description: "A new Flutter project."
+description: "Offline-first learning app for students on unreliable internet."
 # The following line prevents the package from being accidentally published to
 # pub.dev using `flutter pub publish`. This is preferred for private packages.
 publish_to: 'none' # Remove this line if you wish to publish to pub.dev
@@ -34,6 +34,20 @@ dependencies:
   # The following adds the Cupertino Icons font to your application.
   # Use with the CupertinoIcons class for iOS style icons.
   cupertino_icons: ^1.0.8
+  flutter_riverpod: ^3.5.0
+  go_router: ^18.2.1
+  dio: ^5.12.0
+  drift: ^2.36.0
+  drift_flutter: ^0.3.1
+  flutter_secure_storage: ^11.2.0
+  connectivity_plus: ^7.3.2
+  path_provider: ^2.1.7
+  path: ^1.9.1
+  uuid: ^4.7.0
+  video_player: ^2.14.1
+  web_socket_channel: ^3.0.3
+  webview_flutter: ^4.14.1
+  cached_network_image: ^4.1.2
 
 dev_dependencies:
   flutter_test:
@@ -45,6 +59,9 @@ dev_dependencies:
   # package. See that file for information about deactivating specific lint
   # rules and activating additional ones.
   flutter_lints: ^6.0.0
+  drift_dev: ^2.36.0
+  build_runner: ^2.17.2
+  mocktail: ^1.0.5
 
 # For information on the generic Dart part of this file, see the
 # following page: https://dart.dev/tools/pub/pubspec

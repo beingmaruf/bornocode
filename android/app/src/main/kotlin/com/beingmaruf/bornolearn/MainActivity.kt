@@ -1,4 +1,4 @@
-package com.example.bornocode_task
+package com.beingmaruf.bornolearn
 
 import io.flutter.embedding.android.FlutterActivity
 
