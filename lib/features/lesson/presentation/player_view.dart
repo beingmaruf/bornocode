@@ -72,7 +72,23 @@ class PlayerView extends StatelessWidget {
         ),
       );
     }
-    if (player == null) return const CircularProgressIndicator();
+    if (player == null) {
+      return Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const CircularProgressIndicator(),
+          if (playback.isSlowToStart)
+            const Padding(
+              padding: EdgeInsets.fromLTRB(16, 16, 16, 0),
+              child: Text(
+                'Your connection is slow. Still loading…',
+                textAlign: TextAlign.center,
+                style: TextStyle(color: Colors.white),
+              ),
+            ),
+        ],
+      );
+    }
     return Stack(
       alignment: Alignment.center,
       children: [
