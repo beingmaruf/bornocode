@@ -1,12 +1,12 @@
+import 'package:bornocode_task/core/sync/sync_engine.dart';
+import 'package:bornocode_task/features/courses/data/course_repository.dart';
+import 'package:bornocode_task/features/courses/presentation/my_course_tile.dart';
+import 'package:bornocode_task/shared/empty_or_first_sync.dart';
+import 'package:bornocode_task/shared/message_view.dart';
+import 'package:bornocode_task/shared/sync_banner.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-
-import '../../../core/sync/sync_controller.dart';
-import '../../../shared/message_view.dart';
-import '../../../shared/sync_widgets.dart';
-import '../data/course_repository.dart';
-import 'course_widgets.dart';
 
 class MyLearningScreen extends ConsumerWidget {
   const MyLearningScreen({super.key});

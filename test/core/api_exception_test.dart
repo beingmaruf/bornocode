@@ -61,6 +61,11 @@ void main() {
     expect(e.isRetryable, isTrue);
   });
 
+  test('an error page that is not from the API is tried again', () {
+    final e = ApiException.fromDio(withResponse(403, '<html>Blocked'));
+    expect(e.isRetryable, isTrue);
+  });
+
   test('a non-JSON server error does not crash', () {
     final e = ApiException.fromDio(withResponse(502, '<html>Bad gateway'));
     expect(e.code, ApiException.unknown);

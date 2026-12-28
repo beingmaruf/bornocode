@@ -1,10 +1,9 @@
+import 'package:bornocode_task/core/config/app_config.dart';
+import 'package:bornocode_task/core/network/api_exception.dart';
+import 'package:bornocode_task/core/network/auth_interceptor.dart';
+import 'package:bornocode_task/core/session/session_store.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-
-import '../config/app_config.dart';
-import '../session/session_store.dart';
-import 'api_exception.dart';
-import 'auth_interceptor.dart';
 
 /// Thin wrapper over Dio: returns the `data` part and throws [ApiException].
 class ApiClient {

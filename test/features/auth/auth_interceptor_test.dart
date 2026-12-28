@@ -3,6 +3,7 @@ import 'dart:typed_data';
 
 import 'package:bornocode_task/core/network/api_client.dart';
 import 'package:bornocode_task/core/network/api_exception.dart';
+import 'package:bornocode_task/core/session/session.dart';
 import 'package:bornocode_task/core/session/session_store.dart';
 import 'package:bornocode_task/features/auth/domain/app_user.dart';
 import 'package:dio/dio.dart';

@@ -1,45 +1,10 @@
+import 'package:bornocode_task/core/database/app_database.dart';
+import 'package:bornocode_task/features/courses/domain/catalog_filter.dart';
+import 'package:bornocode_task/features/courses/domain/course_detail.dart';
+import 'package:bornocode_task/features/courses/domain/lesson_item.dart';
+import 'package:bornocode_task/features/courses/domain/my_course.dart';
 import 'package:drift/drift.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-
-import '../../../core/database/app_database.dart';
-
-/// A course the student is enrolled in, with progress from this phone.
-class MyCourse {
-  const MyCourse({
-    required this.course,
-    required this.totalLessons,
-    required this.completedLessons,
-  });
-
-  final Course course;
-  final int totalLessons;
-  final int completedLessons;
-
-  double get fraction =>
-      totalLessons == 0 ? 0 : completedLessons / totalLessons;
-  bool get isFinished => totalLessons > 0 && completedLessons >= totalLessons;
-}
-
-class LessonItem {
-  const LessonItem(this.lesson, this.progress);
-
-  final Lesson lesson;
-  final LessonProgress? progress;
-
-  bool get isCompleted => progress?.completed ?? false;
-}
-
-class CourseDetail {
-  const CourseDetail({
-    required this.course,
-    required this.isEnrolled,
-    required this.isBookmarked,
-  });
-
-  final Course course;
-  final bool isEnrolled;
-  final bool isBookmarked;
-}
 
 /// Where the student should go next: the unfinished lesson they opened last,
 /// otherwise the first unfinished one. Null when nothing is left.
@@ -89,11 +54,8 @@ class CourseRepository {
         ],
       );
 
-  Stream<List<Course>> watchCatalog({
-    String search = '',
-    String? category,
-    bool savedOnly = false,
-  }) {
+  Stream<List<Course>> watchCatalog(CatalogFilter filter) {
+    final CatalogFilter(:search, :category, :savedOnly) = filter;
     final c = _db.courses;
     final query = _db.select(c)
       ..where((t) => t.status.equals('published'))
@@ -183,19 +145,6 @@ final myCoursesProvider = StreamProvider.autoDispose<List<MyCourse>>(
 final categoriesProvider = StreamProvider.autoDispose<List<String>>(
   (ref) => ref.watch(courseRepositoryProvider).watchCategories(),
 );
-
-typedef CatalogFilter = ({String search, String? category, bool savedOnly});
-
-final catalogProvider = StreamProvider.autoDispose
-    .family<List<Course>, CatalogFilter>(
-      (ref, f) => ref
-          .watch(courseRepositoryProvider)
-          .watchCatalog(
-            search: f.search,
-            category: f.category,
-            savedOnly: f.savedOnly,
-          ),
-    );
 
 final courseProvider = StreamProvider.autoDispose.family<CourseDetail?, String>(
   (ref, id) => ref.watch(courseRepositoryProvider).watchCourse(id),

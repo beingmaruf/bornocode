@@ -1,10 +1,10 @@
 import 'dart:async';
 
+import 'package:bornocode_task/core/network/api_client.dart';
+import 'package:bornocode_task/core/network/api_exception.dart';
+import 'package:bornocode_task/core/session/session.dart';
+import 'package:bornocode_task/core/session/session_store.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-
-import '../../../core/network/api_client.dart';
-import '../../../core/network/api_exception.dart';
-import '../../../core/session/session_store.dart';
 
 class AuthRepository {
   AuthRepository(this._api, this._store);

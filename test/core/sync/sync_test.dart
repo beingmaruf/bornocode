@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'package:bornocode_task/core/database/app_database.dart';
 import 'package:bornocode_task/core/network/api_client.dart';
 import 'package:bornocode_task/core/sync/sync_engine.dart';
+import 'package:bornocode_task/core/sync/sync_phase.dart';
 import 'package:bornocode_task/core/sync/sync_store.dart';
 import 'package:dio/dio.dart';
 import 'package:drift/native.dart';

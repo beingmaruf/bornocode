@@ -1,44 +1,17 @@
+import 'package:bornocode_task/core/sync/sync_controller.dart';
+import 'package:bornocode_task/features/auth/presentation/auth_state.dart';
+import 'package:bornocode_task/features/auth/presentation/logout_notifier.dart';
+import 'package:bornocode_task/features/downloads/presentation/storage_tile.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../core/database/app_database.dart';
-import '../../../core/sync/sync_controller.dart';
-import '../../../core/sync/sync_store.dart';
-import '../../auth/data/auth_repository.dart';
-import '../../auth/presentation/auth_state.dart';
-
-class ProfileScreen extends ConsumerStatefulWidget {
+class ProfileScreen extends ConsumerWidget {
   const ProfileScreen({super.key});
 
-  @override
-  ConsumerState<ProfileScreen> createState() => _ProfileScreenState();
-}
-
-class _ProfileScreenState extends ConsumerState<ProfileScreen> {
-  bool _loggingOut = false;
-
-  Future<void> _logout() async {
-    setState(() => _loggingOut = true);
-    // Read before waiting: logging out removes this screen.
-    final engine = ref.read(syncEngineProvider);
-    final store = ref.read(syncStoreProvider);
-    final database = ref.read(appDatabaseProvider);
-    final auth = ref.read(authRepositoryProvider);
-
-    await engine.sync().timeout(const Duration(seconds: 5), onTimeout: () {});
-    final unsent = await store.watchPendingCount().first;
-    if (unsent > 0 && !(mounted && await _confirmLoss())) {
-      if (mounted) setState(() => _loggingOut = false);
-      return;
-    }
-    await engine.stop();
-    await auth.logout();
-    await database.clearAll();
-    if (mounted) setState(() => _loggingOut = false);
-  }
-
-  Future<bool> _confirmLoss() async {
-    final confirmed = await showDialog<bool>(
+  Future<void> _logout(BuildContext context, WidgetRef ref) async {
+    final notifier = ref.read(logoutProvider.notifier);
+    if (await notifier.logout() || !context.mounted) return;
+    final discard = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
         title: const Text('Log out and lose progress?'),
@@ -58,13 +31,14 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
         ],
       ),
     );
-    return confirmed ?? false;
+    if (discard ?? false) await notifier.logout(discardUnsent: true);
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final user = ref.watch(currentUserProvider).value;
-    final unsent = ref.watch(pendingChangesProvider).value ?? 0;
+    final allSaved = (ref.watch(pendingChangesProvider).value ?? 0) == 0;
+    final isLoggingOut = ref.watch(logoutProvider);
     return Scaffold(
       appBar: AppBar(title: const Text('Profile')),
       body: ListView(
@@ -77,25 +51,24 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
             ),
           ListTile(
             leading: Icon(
-              unsent == 0
+              allSaved
                   ? Icons.cloud_done_outlined
                   : Icons.cloud_upload_outlined,
             ),
             title: Text(
-              unsent == 0
-                  ? 'Everything is saved online'
-                  : 'Saved on this phone',
+              allSaved ? 'Everything is saved online' : 'Saved on this phone',
             ),
-            subtitle: unsent == 0
+            subtitle: allSaved
                 ? null
                 : const Text('Will upload when you are back online'),
           ),
+          const StorageTile(),
           const Divider(),
           ListTile(
             leading: const Icon(Icons.logout),
             title: const Text('Log out'),
-            enabled: !_loggingOut,
-            onTap: _logout,
+            enabled: !isLoggingOut,
+            onTap: () => _logout(context, ref),
           ),
         ],
       ),

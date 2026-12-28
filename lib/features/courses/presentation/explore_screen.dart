@@ -1,45 +1,22 @@
+import 'package:bornocode_task/core/sync/sync_engine.dart';
+import 'package:bornocode_task/features/courses/data/course_repository.dart';
+import 'package:bornocode_task/features/courses/presentation/catalog_filter_notifier.dart';
+import 'package:bornocode_task/features/courses/presentation/catalog_tile.dart';
+import 'package:bornocode_task/shared/empty_or_first_sync.dart';
+import 'package:bornocode_task/shared/message_view.dart';
+import 'package:bornocode_task/shared/sync_banner.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../core/sync/sync_controller.dart';
-import '../../../shared/message_view.dart';
-import '../../../shared/sync_widgets.dart';
-import '../data/course_repository.dart';
-import 'course_widgets.dart';
-
-class ExploreScreen extends ConsumerStatefulWidget {
+class ExploreScreen extends ConsumerWidget {
   const ExploreScreen({super.key});
 
   @override
-  ConsumerState<ExploreScreen> createState() => _ExploreScreenState();
-}
-
-class _ExploreScreenState extends ConsumerState<ExploreScreen> {
-  final _search = TextEditingController();
-  String? _category;
-  bool _savedOnly = false;
-
-  bool get _isFiltered =>
-      _search.text.trim().isNotEmpty || _category != null || _savedOnly;
-
-  @override
-  void dispose() {
-    _search.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final filter = ref.watch(catalogFilterProvider);
+    final notifier = ref.read(catalogFilterProvider.notifier);
     final categories = ref.watch(categoriesProvider).value ?? const [];
-    final courses = ref
-        .watch(
-          catalogProvider((
-            search: _search.text,
-            category: _category,
-            savedOnly: _savedOnly,
-          )),
-        )
-        .value;
+    final courses = ref.watch(catalogProvider).value;
     return Scaffold(
       appBar: AppBar(title: const Text('Explore')),
       body: Column(
@@ -48,18 +25,18 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
             child: TextField(
-              controller: _search,
-              onChanged: (_) => setState(() {}),
+              controller: ref.watch(searchControllerProvider),
+              onChanged: notifier.setSearch,
               textInputAction: TextInputAction.search,
               decoration: InputDecoration(
                 hintText: 'Search courses or teachers',
                 prefixIcon: const Icon(Icons.search),
-                suffixIcon: _search.text.isEmpty
+                suffixIcon: filter.search.isEmpty
                     ? null
                     : IconButton(
                         tooltip: 'Clear search',
                         icon: const Icon(Icons.close),
-                        onPressed: () => setState(_search.clear),
+                        onPressed: notifier.clearSearch,
                       ),
               ),
             ),
@@ -72,14 +49,14 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
               children: [
                 FilterChip(
                   label: const Text('Saved'),
-                  selected: _savedOnly,
-                  onSelected: (v) => setState(() => _savedOnly = v),
+                  selected: filter.savedOnly,
+                  onSelected: notifier.setSavedOnly,
                 ),
                 for (final c in categories)
                   FilterChip(
                     label: Text(c),
-                    selected: _category == c,
-                    onSelected: (v) => setState(() => _category = v ? c : null),
+                    selected: filter.category == c,
+                    onSelected: (v) => notifier.setCategory(v ? c : null),
                   ),
               ],
             ),
@@ -90,15 +67,11 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
               [] => EmptyOrFirstSync(
                 empty: MessageView(
                   icon: Icons.search_off,
-                  title: _isFiltered
+                  title: filter.isActive
                       ? 'No matching courses'
                       : 'No courses available',
-                  actionLabel: _isFiltered ? 'Clear filters' : null,
-                  onAction: () => setState(() {
-                    _search.clear();
-                    _category = null;
-                    _savedOnly = false;
-                  }),
+                  actionLabel: filter.isActive ? 'Clear filters' : null,
+                  onAction: notifier.clearAll,
                 ),
               ),
               _ => RefreshIndicator(

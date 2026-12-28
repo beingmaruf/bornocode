@@ -1,0 +1,164 @@
+import 'dart:async';
+import 'dart:io';
+
+import 'package:bornocode_task/core/network/api_exception.dart';
+import 'package:bornocode_task/features/lesson/domain/playback_source.dart';
+import 'package:flutter/foundation.dart';
+import 'package:video_player/video_player.dart';
+import 'package:wakelock_plus/wakelock_plus.dart';
+
+typedef SaveProgress = Future<void> Function(
+  int positionSeconds, {
+  required bool completed,
+});
+
+/// Where to start: at the saved position, or from the beginning when the
+/// lesson was already watched to the end.
+Duration resumePoint(int savedSeconds, Duration length) {
+  final saved = Duration(seconds: savedSeconds);
+  return saved >= length - const Duration(seconds: 3) ? Duration.zero : saved;
+}
+
+/// Students rarely watch the closing seconds of a class, so 95% counts as done.
+bool isWatched(Duration position, Duration length) =>
+    length > Duration.zero && position >= length * 0.95;
+
+/// Plays one video or audio lesson and keeps its progress saved on the phone:
+/// every 10 seconds, on pause, when leaving, and at the end.
+class LessonPlayback extends ChangeNotifier {
+  LessonPlayback({
+    required this._loadSources,
+    required this._save,
+    required int startAtSeconds,
+  }) : _position = startAtSeconds;
+
+  static const saveEvery = 10;
+
+  final Future<List<PlaybackSource>> Function() _loadSources;
+  final SaveProgress _save;
+
+  VideoPlayerController? _player;
+  int _position;
+  int _lastSaved = -1;
+  bool _finished = false;
+  bool _wasPlaying = false;
+  bool _disposed = false;
+  String? _error;
+
+  /// Null until the media is ready.
+  VideoPlayerController? get player => _player;
+  String? get error => _error;
+  int get positionSeconds => _position;
+
+  /// Also used to try again: continues from the last known position.
+  Future<void> load({bool autoplay = false}) async {
+    _error = null;
+    final old = _player;
+    _player = null;
+    notifyListeners();
+    old?.removeListener(_onTick);
+    await old?.dispose();
+
+    try {
+      Object? failure;
+      for (final source in await _loadSources()) {
+        if (_disposed) return;
+        final player = source.uri.isScheme('file')
+            ? VideoPlayerController.file(File.fromUri(source.uri))
+            : VideoPlayerController.networkUrl(
+                source.uri,
+                formatHint: source.isHls ? VideoFormat.hls : null,
+              );
+        try {
+          await player.initialize().timeout(const Duration(seconds: 20));
+          await player.seekTo(resumePoint(_position, player.value.duration));
+        } catch (e) {
+          failure = e;
+          await player.dispose();
+          continue;
+        }
+        if (_disposed) {
+          await player.dispose();
+          return;
+        }
+        _player = player..addListener(_onTick);
+        if (autoplay) await player.play();
+        notifyListeners();
+        return;
+      }
+      throw failure ?? StateError('No playable source');
+    } on ApiException catch (e) {
+      _fail(e.message);
+    } catch (e) {
+      debugPrint('Playback failed: $e');
+      _fail('This lesson could not be played. Check your connection.');
+    }
+  }
+
+  void _fail(String message) {
+    if (_disposed) return;
+    _error = message;
+    notifyListeners();
+  }
+
+  void _onTick() {
+    final value = _player!.value;
+    if (value.hasError) {
+      _player!.removeListener(_onTick);
+      _saveNow();
+      unawaited(WakelockPlus.disable());
+      _wasPlaying = false;
+      _fail('The connection was lost. Your place is saved.');
+      return;
+    }
+    if (value.isPlaying != _wasPlaying) {
+      _wasPlaying = value.isPlaying;
+      unawaited(WakelockPlus.toggle(enable: value.isPlaying));
+      if (!value.isPlaying) _saveNow();
+    }
+    _position = value.position.inSeconds;
+    final watched =
+        value.isCompleted || isWatched(value.position, value.duration);
+    if (watched && !_finished) {
+      _finished = true;
+      _lastSaved = _position;
+      unawaited(_save(_position, completed: true));
+    } else if (value.isPlaying && (_position - _lastSaved).abs() >= saveEvery) {
+      _saveNow();
+    }
+    notifyListeners();
+  }
+
+  void _saveNow() {
+    if (_position == _lastSaved || _position == 0) return;
+    _lastSaved = _position;
+    unawaited(_save(_position, completed: false));
+  }
+
+  Future<void> toggle() async {
+    final player = _player;
+    if (player == null) return;
+    if (player.value.isPlaying) return player.pause();
+    if (player.value.isCompleted) await player.seekTo(Duration.zero);
+    await player.play();
+  }
+
+  Future<void> pause() async => _player?.pause();
+
+  Future<void> seek(int seconds) async {
+    final player = _player;
+    if (player == null) return;
+    final end = player.value.duration.inSeconds;
+    await player.seekTo(Duration(seconds: seconds.clamp(0, end)));
+  }
+
+  @override
+  void dispose() {
+    _disposed = true;
+    _player?.removeListener(_onTick);
+    _saveNow();
+    unawaited(WakelockPlus.disable());
+    unawaited(_player?.dispose());
+    super.dispose();
+  }
+}

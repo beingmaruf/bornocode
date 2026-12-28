@@ -1,10 +1,9 @@
 import 'dart:convert';
 
+import 'package:bornocode_task/core/database/app_database.dart';
 import 'package:drift/drift.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
-
-import '../database/app_database.dart';
 
 /// Local side of sync: the queue of student changes, and applying what the
 /// server sends back. Every step is one transaction, so stopping the app at any
