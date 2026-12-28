@@ -1,4 +1,5 @@
 import 'package:bornocode_task/app/theme.dart';
+import 'package:bornocode_task/features/lesson/presentation/delayed_fade.dart';
 import 'package:bornocode_task/features/lesson/presentation/lesson_playback.dart';
 import 'package:bornocode_task/features/lesson/presentation/player_controls.dart';
 import 'package:bornocode_task/features/lesson/presentation/player_message.dart';
@@ -13,7 +14,8 @@ class PlayerView extends StatelessWidget {
     required this.isFullscreen,
     required this.showControls,
     required this.onToggleFullscreen,
-    required this.onTap,
+    required this.tapArea,
+    this.overlays = const [],
     required this.onControlTouched,
     super.key,
   });
@@ -30,7 +32,12 @@ class PlayerView extends StatelessWidget {
   final bool isFullscreen;
   final bool showControls;
   final VoidCallback onToggleFullscreen;
-  final VoidCallback onTap;
+
+  /// Lies under the buttons and answers to every other touch.
+  final Widget tapArea;
+
+  /// Hints and explanations, above everything else.
+  final List<Widget> overlays;
   final VoidCallback onControlTouched;
 
   @override
@@ -43,14 +50,20 @@ class PlayerView extends StatelessWidget {
           listenable: playback,
           builder: (context, _) {
             final player = playback.player;
-            return player == null || playback.error != null
-                ? Stack(
-                    children: [
-                      PlayerMessage(playback: playback),
-                      const BackButton(),
-                    ],
-                  )
-                : _player(context, player);
+            return Stack(
+              fit: StackFit.expand,
+              children: [
+                if (player == null || playback.error != null) ...[
+                  PlayerMessage(playback: playback),
+                  const Align(
+                    alignment: Alignment.topLeft,
+                    child: BackButton(),
+                  ),
+                ] else
+                  _player(context, player),
+                if (playback.error == null) ...overlays,
+              ],
+            );
           },
         ),
       ),
@@ -67,50 +80,56 @@ class PlayerView extends StatelessWidget {
         isAudio ||
         value.isCompleted ||
         MediaQuery.accessibleNavigationOf(context);
-    return GestureDetector(
-      behavior: HitTestBehavior.opaque,
-      onTap: onTap,
-      child: Stack(
-        fit: StackFit.expand,
-        children: [
-          if (isAudio)
-            const Align(
-              alignment: Alignment(0, -0.85),
-              child: Icon(Icons.headphones, size: 40, color: Colors.white70),
-            )
-          else
-            Center(
-              child: AspectRatio(
-                aspectRatio: value.aspectRatio,
-                child: VideoPlayer(player),
-              ),
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        if (isAudio)
+          const Align(
+            alignment: Alignment(0, -0.85),
+            child: Icon(Icons.headphones, size: 40, color: Colors.white70),
+          )
+        else
+          Center(
+            child: AspectRatio(
+              aspectRatio: value.aspectRatio,
+              child: VideoPlayer(player),
             ),
-          IgnorePointer(
-            ignoring: !isVisible,
-            child: AnimatedOpacity(
-              opacity: isVisible ? 1 : 0,
-              duration: const Duration(milliseconds: 200),
-              child: PlayerControls(
-                playback: playback,
-                player: player,
-                showFullscreen: !isAudio,
-                isFullscreen: isFullscreen,
-                onToggleFullscreen: onToggleFullscreen,
-                onTouched: onControlTouched,
+          ),
+        IgnorePointer(
+          child: AnimatedOpacity(
+            opacity: isVisible ? 1 : 0,
+            duration: const Duration(milliseconds: 200),
+            child: const ColoredBox(color: Colors.black54),
+          ),
+        ),
+        tapArea,
+        IgnorePointer(
+          ignoring: !isVisible,
+          child: AnimatedOpacity(
+            opacity: isVisible ? 1 : 0,
+            duration: const Duration(milliseconds: 200),
+            child: PlayerControls(
+              playback: playback,
+              player: player,
+              showFullscreen: !isAudio,
+              isFullscreen: isFullscreen,
+              onToggleFullscreen: onToggleFullscreen,
+              onTouched: onControlTouched,
+            ),
+          ),
+        ),
+        IgnorePointer(
+          child: DelayedFade(
+            isVisible: playback.isLoading,
+            child: const Center(
+              child: SizedBox.square(
+                dimension: 48,
+                child: CircularProgressIndicator(color: Colors.white),
               ),
             ),
           ),
-          if (value.isBuffering && !value.isCompleted)
-            const IgnorePointer(
-              child: Center(
-                child: SizedBox.square(
-                  dimension: 64,
-                  child: CircularProgressIndicator(color: Colors.white),
-                ),
-              ),
-            ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 }

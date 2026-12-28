@@ -1,9 +1,13 @@
 import 'package:bornocode_task/features/courses/domain/lesson_item.dart';
 import 'package:bornocode_task/features/lesson/presentation/controls_notifier.dart';
 import 'package:bornocode_task/features/lesson/presentation/fullscreen_notifier.dart';
+import 'package:bornocode_task/features/lesson/presentation/guide_notifier.dart';
 import 'package:bornocode_task/features/lesson/presentation/lesson_notes.dart';
 import 'package:bornocode_task/features/lesson/presentation/lesson_playback_provider.dart';
 import 'package:bornocode_task/features/lesson/presentation/next_step_button.dart';
+import 'package:bornocode_task/features/lesson/presentation/player_guide.dart';
+import 'package:bornocode_task/features/lesson/presentation/player_hint_view.dart';
+import 'package:bornocode_task/features/lesson/presentation/player_tap_area.dart';
 import 'package:bornocode_task/features/lesson/presentation/player_view.dart';
 import 'package:bornocode_task/features/lesson/presentation/swipe_dimmed.dart';
 import 'package:bornocode_task/features/lesson/presentation/swipe_to_fullscreen.dart';
@@ -28,6 +32,17 @@ class OpenLessonView extends ConsumerWidget {
         ? null
         : ref.watch(lessonPlaybackProvider(lesson.id));
     final isAudio = lesson.type == 'audio';
+    final guide = guideProvider(isFullscreen);
+    if (playback != null && !isAudio) {
+      // The video waits for the explanation, and starts when it is over.
+      ref.listen(guide, (previous, next) {
+        if (next.value ?? false) {
+          playback.hold();
+        } else if (previous?.value ?? false) {
+          playback.start();
+        }
+      });
+    }
     void toggleFullscreen() => fullscreen.set(!isFullscreen);
     final view = playback == null
         ? null
@@ -37,7 +52,15 @@ class OpenLessonView extends ConsumerWidget {
             isFullscreen: isFullscreen,
             showControls: ref.watch(controlsProvider(lesson.id)),
             onToggleFullscreen: toggleFullscreen,
-            onTap: controls.toggle,
+            tapArea: PlayerTapArea(playback: playback, onTap: controls.toggle),
+            overlays: [
+              const PlayerHintView(),
+              if (!isAudio && (ref.watch(guide).value ?? false))
+                PlayerGuide(
+                  isFullscreen: isFullscreen,
+                  onClose: ref.read(guide.notifier).close,
+                ),
+            ],
             onControlTouched: controls.keepOpen,
           );
     final player = view == null || isAudio
@@ -45,6 +68,7 @@ class OpenLessonView extends ConsumerWidget {
         : SwipeToFullscreen(
             isFullscreen: isFullscreen,
             onToggle: toggleFullscreen,
+            onVolumeTouched: () => playback!.setMuted(false),
             child: view,
           );
     if (isFullscreen && player != null) {
