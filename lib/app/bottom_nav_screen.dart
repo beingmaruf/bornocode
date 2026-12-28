@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
-class AppShell extends StatelessWidget {
-  const AppShell({required this.shell, super.key});
+class BottomNavScreen extends StatelessWidget {
+  const BottomNavScreen({required this.shell, super.key});
 
   final StatefulNavigationShell shell;
 
