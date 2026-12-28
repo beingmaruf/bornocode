@@ -25,8 +25,6 @@ class PlayerView extends StatelessWidget {
     ),
   );
 
-  static const _swipeSpeed = 200;
-
   final LessonPlayback playback;
   final bool isAudio;
   final bool isFullscreen;
@@ -60,13 +58,6 @@ class PlayerView extends StatelessWidget {
     return isFullscreen ? view : AspectRatio(aspectRatio: 16 / 9, child: view);
   }
 
-  /// Up fills the screen, down leaves it again.
-  void _onSwipe(DragEndDetails details) {
-    final speed = details.primaryVelocity ?? 0;
-    final isMeant = isFullscreen ? speed > _swipeSpeed : speed < -_swipeSpeed;
-    if (isMeant) onToggleFullscreen();
-  }
-
   Widget _player(BuildContext context, VideoPlayerController player) {
     final value = player.value;
     // Nothing is hidden behind the buttons of an audio lesson, and buttons
@@ -79,7 +70,6 @@ class PlayerView extends StatelessWidget {
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
       onTap: onTap,
-      onVerticalDragEnd: isAudio ? null : _onSwipe,
       child: Stack(
         fit: StackFit.expand,
         children: [

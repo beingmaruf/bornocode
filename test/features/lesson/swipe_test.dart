@@ -1,66 +1,70 @@
-import 'package:bornocode_task/features/lesson/domain/playback_source.dart';
-import 'package:bornocode_task/features/lesson/presentation/lesson_playback.dart';
-import 'package:bornocode_task/features/lesson/presentation/player_view.dart';
+import 'package:bornocode_task/features/lesson/presentation/swipe_to_fullscreen.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:video_player_platform_interface/video_player_platform_interface.dart';
-import 'package:wakelock_plus/wakelock_plus.dart';
-
-import 'fake_video_player.dart';
-import 'fake_wakelock.dart';
 
 void main() {
-  /// Swipes over the video and returns how often full screen was switched.
-  Future<int> swipe(
-    WidgetTester tester, {
-    required bool isFullscreen,
-    required double distance,
-  }) async {
-    VideoPlayerPlatform.instance = FakeVideoPlayer();
-    wakelockPlusPlatformInstance = FakeWakelock();
-    final playback = LessonPlayback(
-      loadSources: () async => [
-        PlaybackSource(Uri.parse('https://example.com/a.mp4')),
-      ],
-      save: (_, {required completed}) async {},
-      startAtSeconds: 0,
-    );
-    addTearDown(playback.dispose);
-    final loading = playback.load();
-    await tester.pump(const Duration(milliseconds: 1));
-    await loading;
-    var switches = 0;
-    await tester.pumpWidget(
-      MaterialApp(
-        home: Center(
-          child: PlayerView(
-            playback: playback,
-            isAudio: false,
-            isFullscreen: isFullscreen,
-            showControls: true,
-            onToggleFullscreen: () => switches++,
-            onTap: () {},
-            onControlTouched: () {},
+  const video = Key('video');
+  late int switches;
+
+  Future<void> open(WidgetTester tester, {required bool isFullscreen}) {
+    switches = 0;
+    return tester.pumpWidget(
+      ProviderScope(
+        child: MaterialApp(
+          home: Center(
+            child: SwipeToFullscreen(
+              isFullscreen: isFullscreen,
+              onToggle: () => switches++,
+              child: const SizedBox(
+                key: video,
+                width: 320,
+                height: 180,
+                child: ColoredBox(color: Colors.red),
+              ),
+            ),
           ),
         ),
       ),
     );
-    await tester.fling(find.byType(PlayerView), Offset(0, distance), 1000);
-    await tester.pumpAndSettle();
-    return switches;
   }
 
-  testWidgets('a swipe up opens full screen, a swipe down does not', (
+  testWidgets('the video follows the finger and goes back after a short pull', (
     tester,
   ) async {
-    expect(await swipe(tester, isFullscreen: false, distance: -150), 1);
-    expect(await swipe(tester, isFullscreen: false, distance: 150), 0);
+    await open(tester, isFullscreen: false);
+    final start = tester.getRect(find.byKey(video));
+
+    final finger = await tester.startGesture(start.center);
+    await finger.moveBy(const Offset(0, -20));
+    await finger.moveBy(const Offset(0, -40));
+    await tester.pump();
+    final pulled = tester.getRect(find.byKey(video));
+    expect(pulled.center.dy, lessThan(start.center.dy));
+    expect(pulled.width, greaterThan(start.width));
+
+    // Held still, so that it is not a flick.
+    await tester.pump(const Duration(seconds: 1));
+    await finger.moveBy(Offset.zero, timeStamp: const Duration(seconds: 1));
+    await finger.up(timeStamp: const Duration(seconds: 1));
+    await tester.pumpAndSettle();
+    expect(switches, 0);
+    expect(tester.getRect(find.byKey(video)), start);
   });
 
-  testWidgets('a swipe down leaves full screen, a swipe up does not', (
-    tester,
-  ) async {
-    expect(await swipe(tester, isFullscreen: true, distance: 150), 1);
-    expect(await swipe(tester, isFullscreen: true, distance: -150), 0);
+  testWidgets('up opens full screen, down does nothing', (tester) async {
+    await open(tester, isFullscreen: false);
+    await tester.fling(find.byKey(video), const Offset(0, 150), 1000);
+    expect(switches, 0);
+    await tester.fling(find.byKey(video), const Offset(0, -150), 1000);
+    expect(switches, 1);
+  });
+
+  testWidgets('down leaves full screen, up does nothing', (tester) async {
+    await open(tester, isFullscreen: true);
+    await tester.fling(find.byKey(video), const Offset(0, -150), 1000);
+    expect(switches, 0);
+    await tester.fling(find.byKey(video), const Offset(0, 150), 1000);
+    expect(switches, 1);
   });
 }

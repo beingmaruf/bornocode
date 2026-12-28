@@ -5,6 +5,8 @@ import 'package:bornocode_task/features/lesson/presentation/lesson_notes.dart';
 import 'package:bornocode_task/features/lesson/presentation/lesson_playback_provider.dart';
 import 'package:bornocode_task/features/lesson/presentation/next_step_button.dart';
 import 'package:bornocode_task/features/lesson/presentation/player_view.dart';
+import 'package:bornocode_task/features/lesson/presentation/swipe_dimmed.dart';
+import 'package:bornocode_task/features/lesson/presentation/swipe_to_fullscreen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_markdown_plus/flutter_markdown_plus.dart';
@@ -25,16 +27,25 @@ class OpenLessonView extends ConsumerWidget {
     final playback = lesson.type == 'article'
         ? null
         : ref.watch(lessonPlaybackProvider(lesson.id));
-    final player = playback == null
+    final isAudio = lesson.type == 'audio';
+    void toggleFullscreen() => fullscreen.set(!isFullscreen);
+    final view = playback == null
         ? null
         : PlayerView(
             playback: playback,
-            isAudio: lesson.type == 'audio',
+            isAudio: isAudio,
             isFullscreen: isFullscreen,
             showControls: ref.watch(controlsProvider(lesson.id)),
-            onToggleFullscreen: () => fullscreen.set(!isFullscreen),
+            onToggleFullscreen: toggleFullscreen,
             onTap: controls.toggle,
             onControlTouched: controls.keepOpen,
+          );
+    final player = view == null || isAudio
+        ? view
+        : SwipeToFullscreen(
+            isFullscreen: isFullscreen,
+            onToggle: toggleFullscreen,
+            child: view,
           );
     if (isFullscreen && player != null) {
       return PopScope(
@@ -75,39 +86,41 @@ class OpenLessonView extends ConsumerWidget {
               ),
             ),
           Expanded(
-            child: ListView(
-              padding: EdgeInsets.zero,
-              children: [
-                if (player != null)
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
-                    child: Text(
-                      lesson.title,
-                      style: theme.textTheme.titleLarge,
-                    ),
-                  ),
-                if (lesson.content?.isNotEmpty ?? false)
-                  Padding(
-                    padding: const EdgeInsets.all(16),
-                    child: MarkdownBody(
-                      data: lesson.content!,
-                      selectable: true,
-                      styleSheet: MarkdownStyleSheet(
-                        p: theme.textTheme.bodyLarge,
+            child: SwipeDimmed(
+              child: ListView(
+                padding: EdgeInsets.zero,
+                children: [
+                  if (player != null)
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+                      child: Text(
+                        lesson.title,
+                        style: theme.textTheme.titleLarge,
                       ),
                     ),
+                  if (lesson.content?.isNotEmpty ?? false)
+                    Padding(
+                      padding: const EdgeInsets.all(16),
+                      child: MarkdownBody(
+                        data: lesson.content!,
+                        selectable: true,
+                        styleSheet: MarkdownStyleSheet(
+                          p: theme.textTheme.bodyLarge,
+                        ),
+                      ),
+                    ),
+                  LessonNotes(
+                    lessonId: lesson.id,
+                    currentSecond: () => playback?.positionSeconds,
+                    onOpenAt: (seconds) => playback?.seek(seconds),
                   ),
-                LessonNotes(
-                  lessonId: lesson.id,
-                  currentSecond: () => playback?.positionSeconds,
-                  onOpenAt: (seconds) => playback?.seek(seconds),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ],
       ),
-      bottomNavigationBar: NextStepButton(item: item),
+      bottomNavigationBar: SwipeDimmed(child: NextStepButton(item: item)),
     );
   }
 }
